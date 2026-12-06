@@ -177,13 +177,22 @@ export function storageStatus(): string {
 /** Run a Blob call; on failure mark storage down and return the fallback instead of failing the request. */
 async function safeBlob<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   if (!blobReady()) return fallback;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    return await fn();
+    // The Blob SDK retries network errors for a long time; ChatGPT's browser gives up after ~30s.
+    const timeout = new Promise<never>((_, rej) => {
+      timer = setTimeout(() => rej(new Error("blob storage timed out")), BLOB_TIMEOUT_MS);
+    });
+    return await Promise.race([fn(), timeout]);
   } catch (e) {
     markBlobDown(e);
     return fallback;
+  } finally {
+    clearTimeout(timer);
   }
 }
+
+const BLOB_TIMEOUT_MS = 6_000;
 
 async function readBlobJson(pathname: string): Promise<unknown> {
   const r = await get(pathname, { access: "private" });

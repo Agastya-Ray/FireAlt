@@ -154,8 +154,35 @@ export function isSeen(ix: SeenIndex, company: string, role: string, url: string
 
 // ----------------------------------------------------------------------------- storage (Vercel Blob, append-only)
 
+// Blob can go away (2026-12-06: Hobby usage quota hit -> store suspended, every call 403). The sweep must
+// keep serving jobs anyway, so the first Blob failure marks storage down for this instance and every later
+// read returns nothing / every write is skipped. Rounds then avoid repeats via the &skip= slice list.
+let blobDownUntil = 0;
+let blobDownReason = "";
+
 function blobReady(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN) && Date.now() > blobDownUntil;
+}
+
+function markBlobDown(e: unknown) {
+  blobDownUntil = Date.now() + 10 * 60_000;
+  blobDownReason = String((e as Error)?.message ?? e).slice(0, 160);
+  console.error("[gpt-sweep] blob storage unavailable:", blobDownReason);
+}
+
+export function storageStatus(): string {
+  return blobReady() ? "ok" : blobDownReason ? `down (${blobDownReason})` : "not connected";
+}
+
+/** Run a Blob call; on failure mark storage down and return the fallback instead of failing the request. */
+async function safeBlob<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+  if (!blobReady()) return fallback;
+  try {
+    return await fn();
+  } catch (e) {
+    markBlobDown(e);
+    return fallback;
+  }
 }
 
 async function readBlobJson(pathname: string): Promise<unknown> {
@@ -179,7 +206,11 @@ export type ServedRun = {
   failed: string[];
 };
 
-async function listPaths(prefix: string): Promise<string[]> {
+function listPaths(prefix: string): Promise<string[]> {
+  return safeBlob(() => listPathsRaw(prefix), []);
+}
+
+async function listPathsRaw(prefix: string): Promise<string[]> {
   const paths: string[] = [];
   let cursor: string | undefined;
   do {
@@ -190,7 +221,11 @@ async function listPaths(prefix: string): Promise<string[]> {
   return paths.sort();
 }
 
-export async function loadServed(): Promise<ServedRun[]> {
+export function loadServed(): Promise<ServedRun[]> {
+  return safeBlob(loadServedRaw, []);
+}
+
+async function loadServedRaw(): Promise<ServedRun[]> {
   if (!blobReady()) return [];
   const paths = await listPaths(`${PREFIX}served/`);
   const out: ServedRun[] = [];
@@ -206,7 +241,11 @@ export async function loadServed(): Promise<ServedRun[]> {
 /** Runs whose page never reached ChatGPT (its browser timed out), so their jobs were never judged. */
 const VOID_RUNS = new Set(["202611221245", "202611221247"]);
 
-export async function loadBatches(): Promise<StageBatch[]> {
+export function loadBatches(): Promise<StageBatch[]> {
+  return safeBlob(loadBatchesRaw, []);
+}
+
+async function loadBatchesRaw(): Promise<StageBatch[]> {
   if (!blobReady()) return [];
   const paths: string[] = [];
   let cursor: string | undefined;
@@ -383,11 +422,16 @@ export async function stage(body: Record<string, unknown>) {
     notes: str(body.notes, 1000) || undefined,
   };
   const stamp = at.replace(/[:.]/g, "-");
-  await put(`${PREFIX}batches/${stamp}-s${slice}.json`, JSON.stringify(batch, null, 1), {
-    access: "private",
-    addRandomSuffix: true,
-    contentType: "application/json",
-  });
+  try {
+    await put(`${PREFIX}batches/${stamp}-s${slice}.json`, JSON.stringify(batch, null, 1), {
+      access: "private",
+      addRandomSuffix: true,
+      contentType: "application/json",
+    });
+  } catch (e) {
+    markBlobDown(e);
+    throw Object.assign(new Error(`Staging storage is unavailable right now (${blobDownReason}).`), { code: "bad_request" });
+  }
   return { saved: true, slice, at, leads_saved: leads.length, rejects_saved: rejects.length, dropped };
 }
 
@@ -496,7 +540,7 @@ async function loadSliceCache(lastRun: Record<string, string>): Promise<Map<stri
   const out = new Map<string, CachedSlice>();
   if (!blobReady()) return out;
   const paths = await listPaths(`${PREFIX}cache/`);
-  const docs = await Promise.all(paths.slice(-60).map((p) => readBlobJson(p)));
+  const docs = await safeBlob(() => Promise.all(paths.slice(-60).map((p) => readBlobJson(p))), [] as unknown[]);
   for (const d of docs) {
     const c = d as CachedSlice | null;
     if (!c?.slice || !Array.isArray(c.jobs)) continue;
@@ -511,13 +555,14 @@ async function loadSliceCache(lastRun: Record<string, string>): Promise<Map<stri
  * Hand out the next batch: walks the least-recently-run slices (2 at a time) until `maxCandidates`
  * new jobs are collected or `maxSlices` were tried. One served record per slice, sharing one run id.
  */
-export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 99) {
+export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 99, skip: Set<string> = new Set()) {
   const [served, batches] = await Promise.all([loadServed(), loadBatches()]);
   const gptLast: Record<string, string> = {};
   for (const r of [...served, ...batches]) if (!gptLast[r.slice] || r.at > gptLast[r.slice]) gptLast[r.slice] = r.at;
   const ordered = slices()
     .map((s) => ({ ...s, last: [s.claude_last_run, gptLast[s.id]].filter(Boolean).sort().pop() ?? "" }))
     .sort((a, b) => a.last.localeCompare(b.last))
+    .filter((s) => !skip.has(s.id))
     .slice(0, maxSlices);
   const ix = await buildSeenIndex(batches, served);
   const at = new Date().toISOString();
@@ -547,7 +592,7 @@ export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 
       [...pending].map(([id, p]) => Promise.race([p.then((v) => void results.set(id, v)), timer])),
     );
   }
-  const debug = `cache ${cache.size}, fetched ${fetchList.length}, done in time ${[...pending.keys()].filter((id) => results.has(id)).join(",") || "none"} after ${Date.now() - t0}ms`;
+  const debug = `storage ${storageStatus()}, cache ${cache.size}, fetched ${fetchList.length}, done in time ${[...pending.keys()].filter((id) => results.has(id)).join(",") || "none"} after ${Date.now() - t0}ms`;
   // Anything still running finishes in the background and is cached for the next round.
   if (!dryRun && blobReady()) {
     for (const [id, p] of pending) {
@@ -559,7 +604,7 @@ export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 
             addRandomSuffix: true,
             contentType: "application/json",
           }),
-        ).catch(() => undefined),
+        ).catch((e: unknown) => markBlobDown(e)),
       );
     }
   }
@@ -604,7 +649,7 @@ export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 
     }
   }
   if (blobReady() && !dryRun) {
-    await Promise.all(
+    await safeBlob(() => Promise.all(
       records.map((rec) =>
         put(`${PREFIX}served/${at.replace(/[:.]/g, "-")}-s${rec.slice}.json`, JSON.stringify(rec, null, 1), {
           access: "private",
@@ -612,7 +657,7 @@ export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 
           contentType: "application/json",
         }),
       ),
-    );
+    ), []);
   }
   if (!candidates.length) return dryRun ? { run, at, tried, candidates, slice_names: [], debug } : null;
   const names = Object.fromEntries(ordered.map((s) => [s.id, s.name]));

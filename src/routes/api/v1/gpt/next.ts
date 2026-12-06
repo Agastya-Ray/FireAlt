@@ -25,13 +25,18 @@ export const Route = createFileRoute("/api/v1/gpt/next")({
           const n = clamp(p.get("n"), 10, 80, 60);
           const rounds = clamp(p.get("rounds"), 1, 12, 8);
           const round = clamp(p.get("round"), 1, rounds, 1);
+          const dry = p.get("dry") === "1";
+          // Slices already used in earlier rounds of this chain. Keeps rounds from repeating even when the
+          // served-run store is unavailable (Blob suspended), since the rotation then can't see past rounds.
+          const skip = new Set((p.get("skip") ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 200));
+          const t0 = Date.now();
+          const served = await serveNext(n, dry, 99, skip);
           const next = new URL(u.toString());
           next.protocol = "https:";
           next.searchParams.set("round", String(round + 1));
           next.searchParams.delete("dry");
-          const dry = p.get("dry") === "1";
-          const t0 = Date.now();
-          const served = await serveNext(n, dry);
+          const tried = [...skip, ...(served?.tried ?? [])];
+          if (tried.length) next.searchParams.set("skip", [...new Set(tried)].join(","));
           const page0 = renderServedPage(served, {
             nextUrl: next.toString(),
             round,

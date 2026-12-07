@@ -637,8 +637,8 @@ function passesLocalFilters(j: Job): boolean {
 // Ember-run LinkedIn finds (role x place) so fresh supply never runs dry: "li:<role>@<place>". Each run claims
 // only what it uses, for 48h. The FIND link makes Ember fetch it server-side and list only unseen jobs.
 const GEN_ROLES = [
-  "AI operations", "AI product analyst", "AI implementation", "business analyst", "product analyst",
-  "implementation consultant", "solutions analyst", "operations analyst", "strategy analyst", "AI analyst",
+  "operations associate", "product specialist", "implementation analyst", "business analyst", "product analyst",
+  "implementation consultant", "solutions analyst", "operations analyst", "strategy analyst", "strategy associate",
   "product operations", "business systems analyst", "CTRM", "revenue operations",
 ];
 const GEN_PLACES = ["India", "Bengaluru", "Pune", "Hyderabad", "Gurugram", "Chennai", "Noida", "Nagpur"];

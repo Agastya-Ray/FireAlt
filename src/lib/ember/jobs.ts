@@ -1947,7 +1947,7 @@ export function slugVariants(name: string): string[] {
   const words = name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const joined = words.join("");
-  return [...new Set([joined, words.join("-"), `${joined}inc`, `${joined}hq`, words[0]!, `${joined}careers`])].filter((x) => x.length >= 2).slice(0, 5);
+  return [...new Set([joined, words.join("-"), words[0]!, `${joined}inc`, `${joined}hq`, `${joined}careers`])].filter((x) => x.length >= 2).slice(0, 5);
 }
 
 const SLUG_TYPES: JobSourceType[] = ["greenhouse", "lever", "ashby", "smartrecruiters", "workable"];
@@ -1987,7 +1987,7 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
   const label = sourceLabel(from);
   // 1. Same slug on the other API job systems (cheap; run together).
   const guesses = slugVariants(name)
-    .slice(0, 3)
+    .slice(0, 4)
     .flatMap((slug) => SLUG_TYPES.map((type) => ({ type, board: slug }) as JobSource))
     .filter((g) => !skip.has(sourceLabel(g)));
   const slugHits = await Promise.all(
@@ -2051,8 +2051,9 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
     const id = await linkedInCompanyId(name, io);
     if (id) {
       tried.push(`linkedin company ${id}`);
+      // The company is identified, so an empty answer means "no current postings for these keywords", not a failure.
       const li = await fetchLinkedIn({ type: "linkedin", board: location }, { ...liReq, include: terms.length ? terms : ["analyst"] }, io, liLabel, id);
-      if (li.length) return { jobs: li, via: "linkedin" };
+      return { jobs: li, via: "linkedin" };
     }
   } catch {
     /* keyword search below */
@@ -2071,7 +2072,10 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
 
 /** LinkedIn's numeric company id (for the f_C job filter), read from the public company page. */
 export function parseLinkedInCompanyId(page: string): string | null {
-  return page.match(/[?&](?:amp;)?f_C=(\d+)/)?.[1] ?? page.match(/urn(?::|%3A)li(?::|%3A)(?:organization|company|fsd_company)(?::|%3A)(\d+)/i)?.[1] ?? null;
+  // The company page's "See jobs" link lists the company and its affiliates: f_C=206993%2C...%2C3185.
+  const list = page.match(/[?&](?:amp;)?f_C=(\d+(?:(?:%2C|,)\d+)*)/i)?.[1];
+  if (list) return list.replace(/%2C/gi, ",");
+  return page.match(/urn(?::|%3A)li(?::|%3A)(?:organization|company|fsd_company)(?::|%3A)(\d+)/i)?.[1] ?? null;
 }
 
 async function linkedInCompanyId(name: string, io: Io): Promise<string | null> {
@@ -2324,7 +2328,7 @@ export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<J
     else {
       const msg = r.reason instanceof Error ? r.reason.message : String(r.reason);
       const tried = io.tried.get(sources[i]!);
-      failed.push({ source: sourceLabel(sources[i]!), error: msg.slice(0, 200), ...(tried?.length ? { tried: [...new Set(tried)].slice(0, 20) } : {}) });
+      failed.push({ source: sourceLabel(sources[i]!), error: msg.slice(0, 200), ...(tried?.length ? { tried: [...new Set(tried)].slice(0, 40) } : {}) });
     }
   });
 

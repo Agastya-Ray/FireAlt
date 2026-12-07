@@ -1185,8 +1185,8 @@ test("company fallback uses LinkedIn's company filter when the company page give
       now: () => NOW,
       fetchText: async (u) => {
         urls.push(u);
-        if (u === "https://www.linkedin.com/company/salesforce") return `<a href="https://www.linkedin.com/jobs/salesforce-jobs-worldwide?f_C=3185&amp;trk=x">See jobs</a>`;
-        if (u.includes("jobs-guest") && u.includes("f_C=3185") && u.includes("start=0")) return html;
+        if (u === "https://www.linkedin.com/company/salesforce") return `<a href="https://www.linkedin.com/jobs/salesforce-jobs-worldwide?f_C=206993%2C3185&amp;trk=x">See jobs</a>`;
+        if (u.includes("jobs-guest") && u.includes("f_C=206993%2C3185") && u.includes("start=0")) return html;
         if (u.includes("jobs-guest")) return "";
         throw new Error("Fetch failed (404)");
       },
@@ -1196,7 +1196,7 @@ test("company fallback uses LinkedIn's company filter when the company page give
   );
   assert.equal(r.failed.length, 0);
   assert.equal(r.jobs[0]!.title, "Business Analyst");
-  const li = new URL(urls.find((u) => u.includes("f_C=3185"))!);
+  const li = new URL(urls.find((u) => u.includes("f_C=206993%2C3185"))!);
   assert.equal(li.searchParams.get("keywords"), "analyst");
   assert.equal(li.searchParams.get("f_WT"), null);
 });

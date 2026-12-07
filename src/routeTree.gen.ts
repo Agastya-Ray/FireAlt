@@ -23,6 +23,7 @@ import { Route as ApiV1SearchRouteImport } from './routes/api/v1/search'
 import { Route as ApiV1StatusRouteImport } from './routes/api/v1/status'
 import { Route as ApiV1GptBriefRouteImport } from './routes/api/v1/gpt/brief'
 import { Route as ApiV1GptCheckRouteImport } from './routes/api/v1/gpt/check'
+import { Route as ApiV1GptFindRouteImport } from './routes/api/v1/gpt/find'
 import { Route as ApiV1GptKeepRouteImport } from './routes/api/v1/gpt/keep'
 import { Route as ApiV1GptNextRouteImport } from './routes/api/v1/gpt/next'
 import { Route as ApiV1GptOpenapiRouteImport } from './routes/api/v1/gpt/openapi'
@@ -102,6 +103,11 @@ const ApiV1GptCheckRoute = ApiV1GptCheckRouteImport.update({
   path: '/api/v1/gpt/check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1GptFindRoute = ApiV1GptFindRouteImport.update({
+  id: '/api/v1/gpt/find',
+  path: '/api/v1/gpt/find',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1GptKeepRoute = ApiV1GptKeepRouteImport.update({
   id: '/api/v1/gpt/keep',
   path: '/api/v1/gpt/keep',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/status': typeof ApiV1StatusRoute
   '/api/v1/gpt/brief': typeof ApiV1GptBriefRoute
   '/api/v1/gpt/check': typeof ApiV1GptCheckRoute
+  '/api/v1/gpt/find': typeof ApiV1GptFindRoute
   '/api/v1/gpt/keep': typeof ApiV1GptKeepRoute
   '/api/v1/gpt/next': typeof ApiV1GptNextRoute
   '/api/v1/gpt/openapi': typeof ApiV1GptOpenapiRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/api/v1/status': typeof ApiV1StatusRoute
   '/api/v1/gpt/brief': typeof ApiV1GptBriefRoute
   '/api/v1/gpt/check': typeof ApiV1GptCheckRoute
+  '/api/v1/gpt/find': typeof ApiV1GptFindRoute
   '/api/v1/gpt/keep': typeof ApiV1GptKeepRoute
   '/api/v1/gpt/next': typeof ApiV1GptNextRoute
   '/api/v1/gpt/openapi': typeof ApiV1GptOpenapiRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/api/v1/status': typeof ApiV1StatusRoute
   '/api/v1/gpt/brief': typeof ApiV1GptBriefRoute
   '/api/v1/gpt/check': typeof ApiV1GptCheckRoute
+  '/api/v1/gpt/find': typeof ApiV1GptFindRoute
   '/api/v1/gpt/keep': typeof ApiV1GptKeepRoute
   '/api/v1/gpt/next': typeof ApiV1GptNextRoute
   '/api/v1/gpt/openapi': typeof ApiV1GptOpenapiRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/api/v1/status'
     | '/api/v1/gpt/brief'
     | '/api/v1/gpt/check'
+    | '/api/v1/gpt/find'
     | '/api/v1/gpt/keep'
     | '/api/v1/gpt/next'
     | '/api/v1/gpt/openapi'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/api/v1/status'
     | '/api/v1/gpt/brief'
     | '/api/v1/gpt/check'
+    | '/api/v1/gpt/find'
     | '/api/v1/gpt/keep'
     | '/api/v1/gpt/next'
     | '/api/v1/gpt/openapi'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/api/v1/status'
     | '/api/v1/gpt/brief'
     | '/api/v1/gpt/check'
+    | '/api/v1/gpt/find'
     | '/api/v1/gpt/keep'
     | '/api/v1/gpt/next'
     | '/api/v1/gpt/openapi'
@@ -306,6 +318,7 @@ export interface RootRouteChildren {
   ApiV1StatusRoute: typeof ApiV1StatusRoute
   ApiV1GptBriefRoute: typeof ApiV1GptBriefRoute
   ApiV1GptCheckRoute: typeof ApiV1GptCheckRoute
+  ApiV1GptFindRoute: typeof ApiV1GptFindRoute
   ApiV1GptKeepRoute: typeof ApiV1GptKeepRoute
   ApiV1GptNextRoute: typeof ApiV1GptNextRoute
   ApiV1GptOpenapiRoute: typeof ApiV1GptOpenapiRoute
@@ -416,6 +429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1GptCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/gpt/find': {
+      id: '/api/v1/gpt/find'
+      path: '/api/v1/gpt/find'
+      fullPath: '/api/v1/gpt/find'
+      preLoaderRoute: typeof ApiV1GptFindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/gpt/keep': {
       id: '/api/v1/gpt/keep'
       path: '/api/v1/gpt/keep'
@@ -490,6 +510,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1StatusRoute: ApiV1StatusRoute,
   ApiV1GptBriefRoute: ApiV1GptBriefRoute,
   ApiV1GptCheckRoute: ApiV1GptCheckRoute,
+  ApiV1GptFindRoute: ApiV1GptFindRoute,
   ApiV1GptKeepRoute: ApiV1GptKeepRoute,
   ApiV1GptNextRoute: ApiV1GptNextRoute,
   ApiV1GptOpenapiRoute: ApiV1GptOpenapiRoute,

@@ -532,6 +532,9 @@ const TITLE_DROP =
 // Loose (html/url) sources carry no location filter, so drop clearly foreign, non-remote places here.
 const FOREIGN_LOC =
   /\b(london|paris|munich|berlin|hamburg|darmstadt|z[uü]rich|amsterdam|nantes|boulogne|madrid|dublin|stockholm|new york|san francisco|toronto|singapore|dubai|sydney|france|germany|deutschland|switzerland|netherlands|spain|ireland|united kingdom|uk|usa|united states|canada|australia|homeoffice)\b/i;
+// "Remote - US", "US only", "Remote (EMEA)": remote but not open to India.
+const COUNTRY_LOCKED =
+  /\b(?:remote\s*[-\u2013(,/:]\s*(?:us|usa|u\.s\.?|united states|uk|europe|eu|emea|latam|canada|americas?|north america|germany|poland|brazil|mexico|spain|portugal|philippines)\b|(?:us|usa|uk|eu|emea|canada|latam)[- ]only\b|(?:us|usa|uk|canada|eu|europe|emea|latam)\s*\(?remote\)?$)/i;
 const OK_LOC = /\b(india|remote|anywhere|worldwide|global|apac)\b/i;
 
 function isLooseSource(s: unknown): boolean {
@@ -614,6 +617,7 @@ type ServeResult = {
   debug: string;
   shared?: boolean;
   ownQueries?: string[];
+  finds?: string[];
   busy?: string[];
 };
 
@@ -621,6 +625,7 @@ type ServeResult = {
 function passesLocalFilters(j: Job): boolean {
   if (!j.url || TITLE_DROP.test(j.title)) return false;
   if (FOREIGN_LOC.test(j.location ?? "") && !OK_LOC.test(j.location ?? "")) return false;
+  if (COUNTRY_LOCKED.test(`${j.location ?? ""} ${j.title}`) && !/\bindia\b/i.test(j.location ?? "")) return false;
   // LinkedIn "remote" outside India means remote within that country.
   const li = /^https?:\/\/([a-z]+)\.linkedin\.com\/jobs\//i.exec(j.url);
   if (li && li[1].toLowerCase() !== "in" && !/\bindia\b/i.test(j.location ?? "")) return false;
@@ -629,14 +634,52 @@ function passesLocalFilters(j: Job): boolean {
   return true;
 }
 
-/** Own-search queries for ChatGPT: the ones nobody ran in the last 7 days, claimed for this run. */
+// Ember-run LinkedIn finds (role x place) so fresh supply never runs dry: "li:<role>@<place>". Each run claims
+// only what it uses, for 48h. The FIND link makes Ember fetch it server-side and list only unseen jobs.
+const GEN_ROLES = [
+  "operations associate", "product specialist", "implementation analyst", "business analyst", "product analyst",
+  "implementation consultant", "solutions analyst", "operations analyst", "strategy analyst", "strategy associate",
+  "product operations", "business systems analyst", "CTRM", "revenue operations",
+];
+const GEN_PLACES = ["India", "Bengaluru", "Pune", "Hyderabad", "Gurugram", "Chennai", "Noida", "Nagpur"];
+export const FIND_POOL: string[] = GEN_PLACES.flatMap((pl) => GEN_ROLES.map((r) => `li:${r}@${pl}`));
+
+/** Runs one FIND item ("li:<role>@<place>") through Ember's LinkedIn source; returns jobs passing local filters. */
+export async function runFind(item: string): Promise<Job[]> {
+  const m = /^li:(.+)@(.+)$/.exec(item.trim());
+  if (!m) return [];
+  const slice = { id: `find`, name: item, sources: [{ type: "linkedin", board: m[2].trim() }], include: [m[1].trim()] } as unknown as GptSlice;
+  const got = await fetchSlice(slice);
+  return got.jobs.filter(passesLocalFilters);
+}
+
+/** FIND items for this run: the next ones nobody ran in the last 48h, claimed (only those) for this run. */
+async function claimFinds(run: string, dryRun: boolean, want = 12): Promise<string[]> {
+  if (dryRun) return FIND_POOL.slice(0, want);
+  const got: string[] = [];
+  for (let i = 0; i < FIND_POOL.length && got.length < want; ) {
+    const chunk = FIND_POOL.slice(i, i + (want - got.length));
+    i += chunk.length;
+    const claims = await db.claimSources("chatgpt", run, chunk.map((q) => `find:${q}`), 48 * 60, 48);
+    const ok = new Set(claims.filter((c) => c.granted).map((c) => c.src));
+    got.push(...chunk.filter((q) => ok.has(`find:${q}`)));
+  }
+  return got;
+}
+
+/** Own web searches for ChatGPT: the next ones nobody ran in the last 48h, claimed (only those) for this run. */
 async function claimOwnQueries(run: string, dryRun: boolean, want = 12): Promise<string[]> {
   const pool = [...OWN_SEARCHES];
   if (dryRun) return pool.slice(0, want);
-  const claims = await db.claimSources("chatgpt", run, pool.map(db.queryKey), 7 * 24 * 60, 24 * 7);
-  const ok = new Set(claims.filter((c) => c.granted).map((c) => c.src));
-  const granted = pool.filter((q) => ok.has(db.queryKey(q)));
-  return granted.slice(0, want);
+  const got: string[] = [];
+  for (let i = 0; i < pool.length && got.length < want; ) {
+    const chunk = pool.slice(i, i + (want - got.length));
+    i += chunk.length;
+    const claims = await db.claimSources("chatgpt", run, chunk.map(db.queryKey), 48 * 60, 48);
+    const ok = new Set(claims.filter((c) => c.granted).map((c) => c.src));
+    got.push(...chunk.filter((q) => ok.has(db.queryKey(q))));
+  }
+  return got;
 }
 
 /**
@@ -719,6 +762,7 @@ async function serveNextShared(maxCandidates: number, dryRun: boolean, maxSlices
   const tried = fetchList.filter((s) => results.has(s.id)).map((s) => s.id);
   const debug = `shared store ok, claimed ${fetchList.length}/${want.length}, done in time ${tried.join(",") || "none"} after ${Date.now() - t0}ms, pool ${pool.length}, fresh ${fresh.length}`;
   let ownQueries: string[] = [];
+  let finds: string[] = [];
   if (!dryRun) {
     // Served jobs count as seen for everyone from now on; slices are marked done (or released if they did not finish).
     await db.markJobs("chatgpt", run, candidates.map((c) => ({ company: c.company, role: c.role, url: c.url })), "served");
@@ -730,13 +774,15 @@ async function serveNextShared(maxCandidates: number, dryRun: boolean, maxSlices
           : db.releaseSource("chatgpt", run, `slice:${s.id}`, "did not finish in time"),
       ),
     );
-    ownQueries = await claimOwnQueries(run, dryRun).catch(() => []);
+    ownQueries = await claimOwnQueries(run, dryRun, 6).catch(() => []);
+    finds = await claimFinds(run, dryRun).catch(() => []);
   } else {
-    ownQueries = OWN_SEARCHES.slice(0, 12);
+    ownQueries = OWN_SEARCHES.slice(0, 6);
+    finds = FIND_POOL.slice(0, 12);
   }
   const names = Object.fromEntries(ordered.map((s) => [s.id, s.name]));
   const usedSlices = [...perSlice.keys()];
-  const base = { run, at, tried, candidates, slice_names: usedSlices.map((id) => `${id}: ${names[id]}`), debug, shared: true, ownQueries, busy };
+  const base = { run, at, tried, candidates, slice_names: usedSlices.map((id) => `${id}: ${names[id]}`), debug, shared: true, ownQueries, finds, busy };
   if (!candidates.length) return dryRun ? base : { ...base, candidates: [] };
   return base;
 }
@@ -804,6 +850,7 @@ async function serveNextLegacy(maxCandidates = 40, dryRun = false, maxSlices = 9
       for (const j of got.jobs) {
         if (!j.url || TITLE_DROP.test(j.title)) continue;
         if (FOREIGN_LOC.test(j.location ?? "") && !OK_LOC.test(j.location ?? "")) continue;
+        if (COUNTRY_LOCKED.test(`${j.location ?? ""} ${j.title}`) && !/\bindia\b/i.test(j.location ?? "")) continue;
         // LinkedIn "remote" outside India means remote within that country.
         const li = /^https?:\/\/([a-z]+)\.linkedin\.com\/jobs\//i.exec(j.url);
         if (li && li[1].toLowerCase() !== "in" && !/\bindia\b/i.test(j.location ?? "")) continue;
@@ -868,23 +915,29 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
   const base = opts.linkBase ?? "https://fire-alt.vercel.app/api/v1/gpt?key=KEY";
   const [origin, keyQs] = base.split("?");
   const link = (path: string, params: string) => `${origin}/${path}?${keyQs}&run=${r.run}&${params}`;
-  const keepN = link("keep", "n=NUMBER&v=VERDICT&p=PAY&w=REASON");
   const seenU = link("seen", "u=POSTING_URL");
   const keepU = link("keep", "u=POSTING_URL&c=COMPANY&r=ROLE&v=VERDICT&p=PAY&w=REASON");
+  const saveLink = (n: number) => link("keep", `n=${n}&v=CHECK`);
+  const findLink = (q: string) => link("find", `q=${encodeURIComponent(q)}`);
   const rules = [
     "## Shared-work rules (Claude runs the same sweep; you both write to one shared memory in Ember)",
     "A. Everything below was already checked against every job Claude and you have seen, and is now reserved for you. Do not search for these again.",
-    `B. For EVERY keeper (verdict PASS, PARK, HIGHPAY or CHECK) open its keep link right away. Fill the CAPITAL words, URL-encode spaces as %20 or +. Example for candidate 3:\n   ${keepN.replace("NUMBER", "3").replace("VERDICT", "PASS").replace("PAY", "UNKNOWN").replace("REASON", "remote%20India%2C%200-2%20yrs")}\n   Template: ${keepN}\n   The page answers SAVED or DUPLICATE. Both are fine. Rejects need no link.`,
-    `C. Own-search finds: BEFORE you judge any posting you found yourself, open\n   ${seenU}\n   (POSTING_URL = the full posting link, URL-encoded). If it answers SEEN, skip that job completely: never list it, never judge it. If NEW, judge it; if it is a keeper open\n   ${keepU}`,
-    "D. Never run a search that is not in your list below, except title variations of a listed search. Claude runs the other sources; repeating them wastes both of your work.",
-    'E. If a check or keep link will not open, do not guess. Put that job in a canvas named "Unsaved keepers" (one line: verdict | company | role | link | pay | reason) and tell the user to paste only that canvas to Claude.',
+    "B. SAVING: every candidate has its own ready-made SAVE link. For EVERY keeper (anything that is not a REJECT) open its SAVE link exactly as written. If you can edit links, change v=CHECK to PASS, PARK or HIGHPAY and add &p=PAY&w=SHORT_REASON; if not, open it as is (CHECK is fine, Claude reviews it). The page answers SAVED or DUPLICATE: both are fine. Rejects need no link.",
+    `C. Own web-search finds (Phase 2): before judging, check ${seenU} (SEEN = skip it). Keeper: ${keepU}`,
+    "D. Never run a web search that is not in your list below, except title variations of a listed search. Claude runs the other sources; repeating them wastes both of your work.",
+    'E. If a SAVE or FIND link errors, or a keeper from your own web search cannot be saved: put that job in a canvas named "Unsaved keepers" (one line: verdict | company | role | link | pay | reason) and tell the user to paste only that canvas to Claude.',
   ].join("\n");
   const ownSearch = [
-    "## Phase 2: your own searches (once, after the last round or when a page says \"No new jobs\")",
+    "## Phase 2: fresh jobs (after the last round, or right away when a page says \"No new jobs\")",
+    r.finds && r.finds.length
+      ? `Open each FIND link below in turn (reserved for you for 48h). Ember fetches that search, hides every job Claude or you already saw, and lists only new postings, each with its own SAVE link. Open each posting, judge it, and open the SAVE link of each keeper:\n${r.finds.map((q, i) => `${i + 1}. ${q.replace(/^li:/, "LinkedIn: ").replace("@", " in ")}\n   FIND: ${findLink(q)}`).join("\n")}`
+      : "All Ember searches were run in the last 48h.",
     r.ownQueries && r.ownQueries.length
-      ? `These searches are reserved for you this week (nobody else runs them). Posted in the last 14 days only:\n${r.ownQueries.map((q) => `- ${q}`).join("\n")}`
-      : "No searches are free for you this week (Claude or an earlier ChatGPT run did them all). Skip Phase 2.",
-    "For each posting you find: rule C first (seen check), then judge it, then rule B/C keep link if it is a keeper.",
+      ? `Then your own web searches (reserved for you, last 14 days only). For keepers you find here use the keep template in rule C; if you cannot open it, use the Unsaved keepers canvas (rule E):\n${r.ownQueries.map((q) => `- ${q}`).join("\n")}`
+      : "",
+    round < rounds && opts.nextUrl
+      ? `When all that is done, open the next page for more:\n   ${opts.nextUrl}`
+      : "This was the last page.",
   ].join("\n");
   const finish = 'Then tell the user only: "Done. <k> keepers saved to Ember." (plus "Paste Unsaved keepers to Claude" if rule E happened).';
   const busy = r.busy?.length ? `\nSkipped because Claude or another run has them: ${r.busy.join("; ")}.\n` : "";
@@ -893,13 +946,13 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
       opts.dry ? "DRY RUN (nothing recorded)." : "",
       `No new jobs from the boards right now: everything was already seen or is being run by Claude. (run ${r.run})`,
       busy,
-      GPT_PROFILE_HINT,
+      gptProfile() || GPT_PROFILE_HINT,
       "",
       rules,
       "",
       ownSearch,
       "",
-      `When Phase 2 is done: ${finish}`,
+      `When the last page is done: ${finish}`,
     ].join("\n");
   }
   const lines: string[] = [];
@@ -921,12 +974,13 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
   for (const c of r.candidates) {
     lines.push(`${c.n}. ${c.role} | ${c.company || "company: see page"} | ${c.location || "location: see page"} | posted ${c.posted ?? "?"} | pay ${c.pay ?? "?"}`);
     lines.push(`   ${c.url}`);
+    lines.push(`   SAVE: ${saveLink(c.n)}`);
     if (c.summary) lines.push(`   JD notes: ${c.summary.replace(/\s+/g, " ").slice(0, 300)}`);
   }
   lines.push("");
   lines.push("## What to do");
   lines.push("1. Open each link and read the posting. Judge it with the rules above. Never invent pay, quotes or details. A quick wrong reject loses a real job: read before judging.");
-  lines.push("2. Each keeper: open its keep link (rule B) as soon as you judge it.");
+  lines.push("2. Each keeper: open its SAVE link (rule B) as soon as you judge it.");
   if (round < rounds && opts.nextUrl) {
     lines.push(`3. When this round is done, open the next round without waiting for the user:\n   ${opts.nextUrl}`);
     lines.push(`4. After round ${rounds}, or when a page says "No new jobs", do Phase 2 below, then stop. ${finish}`);

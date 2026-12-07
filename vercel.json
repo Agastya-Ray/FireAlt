@@ -2,7 +2,8 @@
   "installCommand": "npm install --omit=dev --no-audit --no-fund",
   "git": {
     "deploymentEnabled": {
-      "leads-data": false
+      "leads-data": false,
+      "tmp-*": false
     }
   }
 }

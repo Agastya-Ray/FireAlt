@@ -4,6 +4,7 @@
  */
 import seenClaude from "../../../data/gpt/seen-claude.json";
 import * as db from "./sweep-state.ts";
+import { runFind } from "./gpt-sweep.ts";
 
 const VERDICTS = new Set(["PASS", "PARK", "HIGHPAY", "CHECK"]);
 const LEADS_JSON_URL =
@@ -29,11 +30,37 @@ export async function seenPage(p: URLSearchParams): Promise<string> {
     .join("\n");
 }
 
+/**
+ * /api/v1/gpt/find?run=&q=li:<role>@<place>: Ember fetches it (LinkedIn), drops anything Claude or ChatGPT already
+ * saw, reserves the rest for this run and lists each with a ready-made SAVE link (ChatGPT only opens given links).
+ */
+export async function findPage(p: URLSearchParams, linkBase: string): Promise<string> {
+  if (!db.sweepDbReady()) return "ERROR: shared store not configured.";
+  const q = clip(p.get("q"), 200);
+  if (!/^li:.+@.+$/.test(q)) return "ERROR: q must look like li:<role>@<place>.";
+  const run = runId(p);
+  const sub = `${run}-f${Math.abs([...q].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)).toString(36)}`;
+  const jobs = (await runFind(q)).slice(0, 40);
+  if (!jobs.length) return `No postings right now for ${q}. Nothing to do. Go on with the next FIND link.`;
+  const checked = await db.checkJobs("chatgpt", sub, jobs.map((j) => ({ url: j.url, company: j.company ?? "", role: j.title })), true, "served");
+  const fresh = jobs.filter((_, i) => !checked[i]?.seen);
+  if (!fresh.length) return `All ${jobs.length} postings for ${q} were already seen by Claude or you. Nothing to do. Go on with the next FIND link.`;
+  const cands = fresh.map((j, i) => ({ n: i + 1, company: j.company ?? "", role: j.title, url: j.url, slice: "find" }));
+  await db.putRun("chatgpt", sub, cands);
+  const [origin, keyQs] = linkBase.split("?");
+  const lines = [`${fresh.length} new posting(s) for ${q} (${jobs.length - fresh.length} already seen, hidden). Open each, read it, judge it with the rules (India-open, pay floor, not 4+ yrs). For each keeper open its SAVE link:`];
+  fresh.forEach((j, i) => {
+    lines.push(`${i + 1}. ${j.title} | ${j.company ?? "?"} | ${j.location ?? "?"} | posted ${j.posted ?? "?"}`, `   ${j.url}`, `   SAVE: ${origin}/keep?${keyQs}&run=${sub}&n=${i + 1}&v=CHECK`);
+  });
+  lines.push("Then go on with the next FIND link.");
+  return lines.join("\n");
+}
+
 /** /api/v1/gpt/keep?run=&n=<candidate number>|u=&c=&r=, v=, p=, w= */
 export async function keepPage(p: URLSearchParams): Promise<string> {
   if (!db.sweepDbReady()) return "ERROR: shared store not configured. Put this job in the Unsaved keepers canvas.";
   const run = runId(p);
-  const v = clip(p.get("v"), 12).toUpperCase();
+  const v = clip(p.get("v"), 12).toUpperCase() || "CHECK";
   if (!VERDICTS.has(v)) return `ERROR: v must be one of ${[...VERDICTS].join(", ")}. Rejects need no link.`;
   let company = clip(p.get("c"), 120);
   let role = clip(p.get("r"), 160);

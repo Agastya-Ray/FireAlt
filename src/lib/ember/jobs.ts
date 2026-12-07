@@ -2071,7 +2071,10 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
 
 /** LinkedIn's numeric company id (for the f_C job filter), read from the public company page. */
 export function parseLinkedInCompanyId(page: string): string | null {
-  return page.match(/[?&](?:amp;)?f_C=(\d+)/)?.[1] ?? page.match(/urn(?::|%3A)li(?::|%3A)(?:organization|company|fsd_company)(?::|%3A)(\d+)/i)?.[1] ?? null;
+  // The company page's "See jobs" link lists the company and its affiliates: f_C=206993%2C...%2C3185.
+  const list = page.match(/[?&](?:amp;)?f_C=(\d+(?:(?:%2C|,)\d+)*)/i)?.[1];
+  if (list) return list.replace(/%2C/gi, ",");
+  return page.match(/urn(?::|%3A)li(?::|%3A)(?:organization|company|fsd_company)(?::|%3A)(\d+)/i)?.[1] ?? null;
 }
 
 async function linkedInCompanyId(name: string, io: Io): Promise<string | null> {

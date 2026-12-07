@@ -4,7 +4,7 @@
  */
 import seenClaude from "../../../data/gpt/seen-claude.json";
 import * as db from "./sweep-state.ts";
-import { searchWeb } from "./search.ts";
+import { runFind } from "./gpt-sweep.ts";
 
 const VERDICTS = new Set(["PASS", "PARK", "HIGHPAY", "CHECK"]);
 const LEADS_JSON_URL =
@@ -30,40 +30,29 @@ export async function seenPage(p: URLSearchParams): Promise<string> {
     .join("\n");
 }
 
-const NOT_POSTING =
-  /(\/search\b|[?&](q|keywords|query)=|\/jobs\/?$|\/careers\/?$|\/jobs\/search|naukri\.com\/[a-z-]+-jobs(\?|$)|indeed\.com\/(q-|jobs\?)|glassdoor|ambitionbox|youtube\.com|reddit\.com|quora\.com)/i;
-
 /**
- * /api/v1/gpt/find?run=&q=<query>: Ember runs the search itself, drops anything Claude or ChatGPT already saw,
- * reserves the rest for this run and lists each with a ready-made SAVE link (ChatGPT can only open links it is given).
+ * /api/v1/gpt/find?run=&q=li:<role>@<place>: Ember fetches it (LinkedIn), drops anything Claude or ChatGPT already
+ * saw, reserves the rest for this run and lists each with a ready-made SAVE link (ChatGPT only opens given links).
  */
 export async function findPage(p: URLSearchParams, linkBase: string): Promise<string> {
   if (!db.sweepDbReady()) return "ERROR: shared store not configured.";
-  const q = clip(p.get("q"), 300);
-  if (!q) return "ERROR: add q=<search>.";
+  const q = clip(p.get("q"), 200);
+  if (!/^li:.+@.+$/.test(q)) return "ERROR: q must look like li:<role>@<place>.";
   const run = runId(p);
   const sub = `${run}-f${Math.abs([...q].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)).toString(36)}`;
-  const res = await searchWeb({ query: q, limit: 10 });
-  const hits = res.results.filter((h) => !NOT_POSTING.test(h.url));
-  if (!hits.length) return `No postings found for: ${q}\nNothing to do. Go on with the next FIND link.`;
-  const checked = await db.checkJobs("chatgpt", sub, hits.map((h) => ({ url: h.url, company: "", role: clip(h.title, 160) })), true, "checked");
-  const fresh = hits.filter((_, i) => !checked[i]?.seen);
-  if (!fresh.length) return `All ${hits.length} results for "${q}" were already seen by Claude or you. Nothing to do. Go on with the next FIND link.`;
-  const host = (u: string) => {
-    try {
-      return new URL(u).hostname.replace(/^www\./, "");
-    } catch {
-      return "";
-    }
-  };
-  const cands = fresh.map((h, i) => ({ n: i + 1, company: host(h.url), role: clip(h.title, 160), url: h.url, slice: `find` }));
+  const jobs = (await runFind(q)).slice(0, 40);
+  if (!jobs.length) return `No postings right now for ${q}. Nothing to do. Go on with the next FIND link.`;
+  const checked = await db.checkJobs("chatgpt", sub, jobs.map((j) => ({ url: j.url, company: j.company ?? "", role: j.title })), true, "served");
+  const fresh = jobs.filter((_, i) => !checked[i]?.seen);
+  if (!fresh.length) return `All ${jobs.length} postings for ${q} were already seen by Claude or you. Nothing to do. Go on with the next FIND link.`;
+  const cands = fresh.map((j, i) => ({ n: i + 1, company: j.company ?? "", role: j.title, url: j.url, slice: "find" }));
   await db.putRun("chatgpt", sub, cands);
   const [origin, keyQs] = linkBase.split("?");
-  const lines = [`${fresh.length} new result(s) for "${q}" (${hits.length - fresh.length} already seen, hidden). Open each, read it, judge it with the rules (India-open only, not 4+ yrs). For each keeper open its SAVE link:`];
-  for (const c of cands) {
-    lines.push(`${c.n}. ${c.role}`, `   ${c.url}`, `   SAVE: ${origin}/keep?${keyQs}&run=${sub}&n=${c.n}&v=CHECK`);
-  }
-  lines.push("SAVE links may get &c=COMPANY&r=ROLE added if you can edit links (the company name here is only the website). Then go on with the next FIND link.");
+  const lines = [`${fresh.length} new posting(s) for ${q} (${jobs.length - fresh.length} already seen, hidden). Open each, read it, judge it with the rules (India-open, pay floor, not 4+ yrs). For each keeper open its SAVE link:`];
+  fresh.forEach((j, i) => {
+    lines.push(`${i + 1}. ${j.title} | ${j.company ?? "?"} | ${j.location ?? "?"} | posted ${j.posted ?? "?"}`, `   ${j.url}`, `   SAVE: ${origin}/keep?${keyQs}&run=${sub}&n=${i + 1}&v=CHECK`);
+  });
+  lines.push("Then go on with the next FIND link.");
   return lines.join("\n");
 }
 

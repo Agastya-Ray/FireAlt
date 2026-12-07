@@ -617,6 +617,7 @@ type ServeResult = {
   debug: string;
   shared?: boolean;
   ownQueries?: string[];
+  finds?: string[];
   busy?: string[];
 };
 
@@ -633,26 +634,42 @@ function passesLocalFilters(j: Job): boolean {
   return true;
 }
 
-// Generated searches (role x site) so the own-search pool never runs dry: each run claims only what it uses,
-// for 48h, then the next run gets the next unclaimed ones.
+// Ember-run LinkedIn finds (role x place) so fresh supply never runs dry: "li:<role>@<place>". Each run claims
+// only what it uses, for 48h. The FIND link makes Ember fetch it server-side and list only unseen jobs.
 const GEN_ROLES = [
-  "business analyst", "product analyst", "implementation consultant", "implementation analyst", "operations analyst",
-  "solutions analyst", "strategy associate", "product operations", "AI operations analyst", "revenue operations analyst",
-  "associate product manager", "business systems analyst", "data operations analyst", "CTRM analyst",
+  "AI operations", "AI product analyst", "AI implementation", "business analyst", "product analyst",
+  "implementation consultant", "solutions analyst", "operations analyst", "strategy analyst", "AI analyst",
+  "product operations", "business systems analyst", "CTRM", "revenue operations",
 ];
-const GEN_SITES = [
-  'site:jobs.lever.co "India"', 'site:boards.greenhouse.io "India"', 'site:jobs.ashbyhq.com "India"',
-  'site:apply.workable.com "India"', "site:in.linkedin.com/jobs", 'site:wellfound.com/jobs "India"',
-  'site:myworkdayjobs.com "India"', '"remote" "India" job',
-];
-export const OWN_SEARCH_POOL: string[] = [
-  ...OWN_SEARCHES,
-  ...GEN_SITES.flatMap((site) => GEN_ROLES.map((role) => `${site} "${role}"`)),
-];
+const GEN_PLACES = ["India", "Bengaluru", "Pune", "Hyderabad", "Gurugram", "Chennai", "Noida", "Nagpur"];
+export const FIND_POOL: string[] = GEN_PLACES.flatMap((pl) => GEN_ROLES.map((r) => `li:${r}@${pl}`));
 
-/** Own-search queries for ChatGPT: the next ones nobody ran in the last 48h, claimed (only those) for this run. */
+/** Runs one FIND item ("li:<role>@<place>") through Ember's LinkedIn source; returns jobs passing local filters. */
+export async function runFind(item: string): Promise<Job[]> {
+  const m = /^li:(.+)@(.+)$/.exec(item.trim());
+  if (!m) return [];
+  const slice = { id: `find`, name: item, sources: [{ type: "linkedin", board: m[2].trim() }], include: [m[1].trim()] } as unknown as GptSlice;
+  const got = await fetchSlice(slice);
+  return got.jobs.filter(passesLocalFilters);
+}
+
+/** FIND items for this run: the next ones nobody ran in the last 48h, claimed (only those) for this run. */
+async function claimFinds(run: string, dryRun: boolean, want = 12): Promise<string[]> {
+  if (dryRun) return FIND_POOL.slice(0, want);
+  const got: string[] = [];
+  for (let i = 0; i < FIND_POOL.length && got.length < want; ) {
+    const chunk = FIND_POOL.slice(i, i + (want - got.length));
+    i += chunk.length;
+    const claims = await db.claimSources("chatgpt", run, chunk.map((q) => `find:${q}`), 48 * 60, 48);
+    const ok = new Set(claims.filter((c) => c.granted).map((c) => c.src));
+    got.push(...chunk.filter((q) => ok.has(`find:${q}`)));
+  }
+  return got;
+}
+
+/** Own web searches for ChatGPT: the next ones nobody ran in the last 48h, claimed (only those) for this run. */
 async function claimOwnQueries(run: string, dryRun: boolean, want = 12): Promise<string[]> {
-  const pool = [...OWN_SEARCH_POOL];
+  const pool = [...OWN_SEARCHES];
   if (dryRun) return pool.slice(0, want);
   const got: string[] = [];
   for (let i = 0; i < pool.length && got.length < want; ) {
@@ -745,6 +762,7 @@ async function serveNextShared(maxCandidates: number, dryRun: boolean, maxSlices
   const tried = fetchList.filter((s) => results.has(s.id)).map((s) => s.id);
   const debug = `shared store ok, claimed ${fetchList.length}/${want.length}, done in time ${tried.join(",") || "none"} after ${Date.now() - t0}ms, pool ${pool.length}, fresh ${fresh.length}`;
   let ownQueries: string[] = [];
+  let finds: string[] = [];
   if (!dryRun) {
     // Served jobs count as seen for everyone from now on; slices are marked done (or released if they did not finish).
     await db.markJobs("chatgpt", run, candidates.map((c) => ({ company: c.company, role: c.role, url: c.url })), "served");
@@ -756,13 +774,15 @@ async function serveNextShared(maxCandidates: number, dryRun: boolean, maxSlices
           : db.releaseSource("chatgpt", run, `slice:${s.id}`, "did not finish in time"),
       ),
     );
-    ownQueries = await claimOwnQueries(run, dryRun).catch(() => []);
+    ownQueries = await claimOwnQueries(run, dryRun, 6).catch(() => []);
+    finds = await claimFinds(run, dryRun).catch(() => []);
   } else {
-    ownQueries = OWN_SEARCHES.slice(0, 12);
+    ownQueries = OWN_SEARCHES.slice(0, 6);
+    finds = FIND_POOL.slice(0, 12);
   }
   const names = Object.fromEntries(ordered.map((s) => [s.id, s.name]));
   const usedSlices = [...perSlice.keys()];
-  const base = { run, at, tried, candidates, slice_names: usedSlices.map((id) => `${id}: ${names[id]}`), debug, shared: true, ownQueries, busy };
+  const base = { run, at, tried, candidates, slice_names: usedSlices.map((id) => `${id}: ${names[id]}`), debug, shared: true, ownQueries, finds, busy };
   if (!candidates.length) return dryRun ? base : { ...base, candidates: [] };
   return base;
 }
@@ -903,17 +923,20 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
     "## Shared-work rules (Claude runs the same sweep; you both write to one shared memory in Ember)",
     "A. Everything below was already checked against every job Claude and you have seen, and is now reserved for you. Do not search for these again.",
     "B. SAVING: every candidate has its own ready-made SAVE link. For EVERY keeper (anything that is not a REJECT) open its SAVE link exactly as written. If you can edit links, change v=CHECK to PASS, PARK or HIGHPAY and add &p=PAY&w=SHORT_REASON; if not, open it as is (CHECK is fine, Claude reviews it). The page answers SAVED or DUPLICATE: both are fine. Rejects need no link.",
-    `C. Fresh searches: Phase 2 gives ready-made FIND links. Ember runs that search, drops every job Claude or you already saw, and lists only new postings, each with its own SAVE link. Optional, for a posting you found any other way: ${seenU} then ${keepU}`,
-    "D. Never run a search that is not in your list below, except title variations of a listed search. Claude runs the other sources; repeating them wastes both of your work.",
-    'E. Only if a SAVE or FIND link itself errors: put that job in a canvas named "Unsaved keepers" (one line: verdict | company | role | link | pay | reason) and tell the user to paste only that canvas to Claude.',
+    `C. Own web-search finds (Phase 2): before judging, check ${seenU} (SEEN = skip it). Keeper: ${keepU}`,
+    "D. Never run a web search that is not in your list below, except title variations of a listed search. Claude runs the other sources; repeating them wastes both of your work.",
+    'E. If a SAVE or FIND link errors, or a keeper from your own web search cannot be saved: put that job in a canvas named "Unsaved keepers" (one line: verdict | company | role | link | pay | reason) and tell the user to paste only that canvas to Claude.',
   ].join("\n");
   const ownSearch = [
-    "## Phase 2: fresh searches (after the last round, or right away when a page says \"No new jobs\")",
+    "## Phase 2: fresh jobs (after the last round, or right away when a page says \"No new jobs\")",
+    r.finds && r.finds.length
+      ? `Open each FIND link below in turn (reserved for you for 48h). Ember fetches that search, hides every job Claude or you already saw, and lists only new postings, each with its own SAVE link. Open each posting, judge it, and open the SAVE link of each keeper:\n${r.finds.map((q, i) => `${i + 1}. ${q.replace(/^li:/, "LinkedIn: ").replace("@", " in ")}\n   FIND: ${findLink(q)}`).join("\n")}`
+      : "All Ember searches were run in the last 48h.",
     r.ownQueries && r.ownQueries.length
-      ? `Open each FIND link below in turn (they are reserved for you for 48h). Judge every posting it lists (open it, read it, India-open only) and open the SAVE link of each keeper:\n${r.ownQueries.map((q, i) => `${i + 1}. ${q}\n   FIND: ${findLink(q)}`).join("\n")}`
-      : "All searches were run in the last 48h. Stop here.",
+      ? `Then your own web searches (reserved for you, last 14 days only). For keepers you find here use the keep template in rule C; if you cannot open it, use the Unsaved keepers canvas (rule E):\n${r.ownQueries.map((q) => `- ${q}`).join("\n")}`
+      : "",
     round < rounds && opts.nextUrl
-      ? `When the list is done, open the next page for more searches and board jobs:\n   ${opts.nextUrl}`
+      ? `When all that is done, open the next page for more:\n   ${opts.nextUrl}`
       : "This was the last page.",
   ].join("\n");
   const finish = 'Then tell the user only: "Done. <k> keepers saved to Ember." (plus "Paste Unsaved keepers to Claude" if rule E happened).';
@@ -929,7 +952,7 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
       "",
       ownSearch,
       "",
-      `When Phase 2 is done: ${finish}`,
+      `When the last page is done: ${finish}`,
     ].join("\n");
   }
   const lines: string[] = [];

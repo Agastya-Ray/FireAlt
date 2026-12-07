@@ -132,6 +132,12 @@ const TOOLS = [
       "CTRM/ETRM boards: learnetrm (jobs.learnetrm.com, ~160 newest, location line like \"India · Remote · Permanent\"), etrmconnect (etrmconnect.com, links to LinkedIn). " +
       "Indian boards: cutshort (url=optional cutshort.io listing, default remote jobs; shows pay in ₹), instahyre (`include` words are searched as designations). " +
       "linkedin: public job search; board=location (default \"India\"); `include` words are the keywords (required); remoteOnly or locations [\"remote\"] adds LinkedIn's remote filter; postedWithinDays is passed to LinkedIn. " +
+      "phenom: url=a Phenom careers site page (e.g. https://careers.cisco.com/global/en/search-results); `include` words are searched. " +
+      "oracle: url=an Oracle Recruiting Cloud site (https://<x>.fa.<dc>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<SITE>); read through its REST API. " +
+      "company: board=company name (e.g. \"Cisco\", \"NatWest\") when you don't know its job system: tries the company's slug on Greenhouse/Lever/Ashby/SmartRecruiters/Workable, then web search for its careers or job-system page, then LinkedIn (that company's postings only). " +
+      "AUTOMATIC FALLBACKS: a board that 404s, 403s, is rate-limited or has no detectable job system is not just reported: Ember runs the company chain above (give `company` on the source when the slug is not the name). Workday 429 is read from the rendered page. Every fallback used is listed in `fallbacks`, and `resolved` gives the working source to save. Anything still in `failed` lists `tried`. " +
+      "PAGING: counts.matched can exceed `limit` (max 100); call again with offset=counts.nextOffset until it is null, so no match goes unread. " +
+      "Each call answers within ~50s; sources not finished by then are listed in `failed` (re-run them alone). " +
       "Note: instahyre and bamboohr give no posting dates, so postedWithinDays drops their jobs.",
     inputSchema: {
       type: "object",
@@ -149,7 +155,7 @@ const TOOLS = [
                 enum: [
                   "greenhouse", "lever", "ashby", "remotive", "wwr", "url", "workday", "talentbrew", "smartrecruiters", "workable", "teamtailor",
                   "successfactors", "jobvite", "html", "auto", "recruitee", "bamboohr", "breezy", "personio", "himalayas", "jobicy", "workingnomads",
-                  "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn",
+                  "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "phenom", "oracle", "company",
                 ],
               },
               board: {
@@ -163,6 +169,7 @@ const TOOLS = [
                   "JSON endpoint for type=url. talentbrew: listing page URL ending in /1. successfactors: careers site root. html: listing page URL (optional {offset}/{page}). auto: the company's careers page. cutshort: a cutshort.io listing page.",
               },
               pattern: { type: "string", description: "type=html only: regex (case-insensitive) that a job link's href must match." },
+              company: { type: "string", description: "Optional company name, used by the automatic fallback when the board cannot be read." },
             },
             required: ["type"],
           },
@@ -178,7 +185,8 @@ const TOOLS = [
           description:
             "Also return `summary` per job: the description lines about remote/location/experience/pay, read from the board API (Greenhouse, Lever, Ashby incl. pay, Remotive, WWR, Himalayas, Jobicy, Working Nomads, Remote OK, Recruitee). Use it to verify jobs whose pages are JS-only or blocked.",
         },
-        limit: { type: "number", description: "Default 20, max 50." },
+        limit: { type: "number", description: "Default 20, max 100." },
+        offset: { type: "number", description: "Skip this many matches; use counts.nextOffset from the previous call." },
       },
       required: ["sources"],
     },

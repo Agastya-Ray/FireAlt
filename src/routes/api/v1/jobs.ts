@@ -35,6 +35,7 @@ export const Route = createFileRoute("/api/v1/jobs")({
             details: boolField(body.details),
             postedWithinDays: numField(body.postedWithinDays),
             limit: numField(body.limit),
+            offset: numField(body.offset),
           });
           return json({ success: true, data });
         } catch (err) {

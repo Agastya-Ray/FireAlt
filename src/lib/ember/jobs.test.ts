@@ -980,3 +980,198 @@ test("parseHnComment: em-dash separated header", () => {
   assert.equal(j.company, "PrairieLearn");
   assert.equal(j.title, "Full-Stack Software Engineer | TypeScript");
 });
+
+// ---------------------------------------------------------------------------
+// Fallbacks (2026-12-07): never return an error when another route can read the company's jobs.
+// ---------------------------------------------------------------------------
+import { companyName, detectSite, parseOracleSite, parsePhenom, parseWorkdayRendered, phenomSearchUrl, slugVariants } from "./jobs.ts";
+
+const WD_MD = `Markdown Content:
+3 JOBS FOUND
+### [Pricing Analyst](https://bpinternational.wd3.myworkdayjobs.com/en-US/bpCareers/job/India---Pune/Pricing-Analyst_RQ1)
+locations
+
+India - Pune
+
+posted on
+
+Posted 2 Days Ago
+
+### [Trade Support Analyst](https://bpinternational.wd3.myworkdayjobs.com/bpCareers/job/Remote-India/Trade-Support-Analyst_RQ2)
+posted on Posted Today
+[Apply](https://bpinternational.wd3.myworkdayjobs.com/bpCareers/job/Remote-India/Trade-Support-Analyst_RQ2/apply)
+`;
+
+test("workday: 429 on the API falls back to the rendered page (with India facet)", async () => {
+  const reader: Array<{ u: string; waitFor?: string }> = [];
+  const r = await findJobs(
+    { sources: [{ type: "workday", board: "bpinternational.wd3/bpCareers" }], include: ["analyst"], locations: ["india"] },
+    {
+      now: () => NOW,
+      postJson: async () => {
+        throw new Error("Fetch failed (429)");
+      },
+      fetchReader: async (u, o) => {
+        reader.push({ u, waitFor: o?.waitFor });
+        return WD_MD;
+      },
+    },
+  );
+  assert.equal(r.failed.length, 0);
+  assert.equal(reader.length, 1);
+  assert.ok(reader[0]!.u.includes("q=analyst") && reader[0]!.u.includes("locationCountry=c4f78be1a8f14da0ab49ce1162348a5e"));
+  assert.ok(reader[0]!.waitFor?.includes("jobTitle"));
+  assert.equal(r.jobs.length, 2);
+  const p = r.jobs.find((j) => j.title === "Pricing Analyst")!;
+  assert.equal(p.location, "India - Pune");
+  assert.equal(p.posted, day(2).slice(0, 10));
+  assert.equal(r.jobs.find((j) => j.title === "Trade Support Analyst")!.url, "https://bpinternational.wd3.myworkdayjobs.com/bpCareers/job/Remote-India/Trade-Support-Analyst_RQ2");
+  assert.equal(r.fallbacks?.[0]?.via, "workday rendered page");
+});
+
+test("parseWorkdayRendered ignores other hosts and dedupes apply links", () => {
+  const jobs = parseWorkdayRendered(WD_MD + "\n[Other](https://evil.test/bpCareers/job/x/y_1)", { tenant: "bpinternational", wd: "wd3", site: "bpCareers" }, "l", NOW);
+  assert.equal(jobs.length, 2);
+});
+
+test("404 slug: finds the company on another job system and reports it in resolved", async () => {
+  const log: string[] = [];
+  const r = await findJobs(
+    { sources: [{ type: "greenhouse", board: "glean" }] },
+    {
+      now: () => NOW,
+      fetchText: async (u) => {
+        log.push(u);
+        if (u === "https://api.ashbyhq.com/posting-api/job-board/glean") return JSON.stringify({ jobs: [{ title: "Solutions Consultant", location: "Bengaluru", jobUrl: "https://jobs.ashbyhq.com/glean/1", publishedAt: day(1) }] });
+        throw new Error("Fetch failed (404)");
+      },
+    },
+  );
+  assert.equal(r.failed.length, 0);
+  assert.equal(r.jobs[0]!.title, "Solutions Consultant");
+  assert.deepEqual(r.resolved, [{ from: "greenhouse:glean", source: { type: "ashby", board: "glean" } }]);
+  assert.equal(r.fallbacks?.[0]?.via, "ashby:glean");
+});
+
+test("company type: web search finds the Workday board; failures list what was tried", async () => {
+  const r = await findJobs(
+    { sources: [{ type: "company", board: "Salesforce" }], include: ["analyst"] },
+    {
+      now: () => NOW,
+      fetchText: async () => {
+        throw new Error("Fetch failed (404)");
+      },
+      searchWeb: async () => [{ title: "Salesforce Careers", url: "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site/job/India/Analyst_JR1" }],
+      postJson: async (u) => {
+        assert.ok(u.includes("salesforce.wd12.myworkdayjobs.com/wday/cxs/salesforce/External_Career_Site/jobs"));
+        return JSON.stringify({ total: 1, jobPostings: [{ title: "Business Analyst", externalPath: "/job/India/BA_JR2", locationsText: "India - Hyderabad", postedOn: "Posted Today" }] });
+      },
+    },
+  );
+  assert.equal(r.failed.length, 0);
+  assert.equal(r.jobs[0]!.title, "Business Analyst");
+  assert.deepEqual(r.resolved?.[0]?.source, { type: "workday", board: "salesforce.wd12/External_Career_Site" });
+
+  const none = await findJobs(
+    { sources: [{ type: "company", board: "Nowhere Corp" }], include: ["analyst"] },
+    { now: () => NOW, fetchText: async () => { throw new Error("Fetch failed (404)"); }, fetchReader: async () => "nothing", searchWeb: async () => [] },
+  );
+  assert.equal(none.failed.length, 1);
+  assert.ok(none.failed[0]!.tried!.includes("greenhouse:nowhere"));
+  assert.ok(none.failed[0]!.tried!.includes("linkedin"));
+});
+
+test("company fallback via LinkedIn keeps only that company's postings", async () => {
+  const html = `<li><a href="https://in.linkedin.com/jobs/view/analyst-at-natwest-group-111"></a><h3 class="base-search-card__title">Analyst</h3><h4 class="base-search-card__subtitle">NatWest Group</h4><span class="job-search-card__location">Gurugram</span><time datetime="${day(1).slice(0, 10)}"></time></li>
+<li><a href="https://in.linkedin.com/jobs/view/analyst-at-other-222"></a><h3 class="base-search-card__title">Analyst</h3><h4 class="base-search-card__subtitle">Other Bank</h4></li>`;
+  const r = await findJobs(
+    { sources: [{ type: "auto", url: "https://jobs.natwestgroup.com" }], include: ["analyst"] },
+    {
+      now: () => NOW,
+      fetchText: async (u) => {
+        if (u.includes("linkedin.com/jobs-guest") && u.includes("start=0")) return html;
+        if (u.includes("linkedin.com")) return "";
+        throw new Error("Fetch failed (404)");
+      },
+      fetchReader: async () => "nothing",
+      searchWeb: async () => [],
+    },
+  );
+  assert.equal(r.failed.length, 0);
+  assert.deepEqual(r.jobs.map((j) => j.company), ["NatWest Group"]);
+  assert.equal(r.fallbacks?.[0]?.via, "linkedin (company's postings)");
+});
+
+const PHENOM_HTML = `<html><head><link rel="canonical" href="https://careers.cisco.com/global/en/search-results"></head><script>phApp.ddo = {"eagerLoadRefineSearch":{"status":200,"hits":2,"totalHits":2,"data":{"jobs":[
+{"title":"Pricing & Strategy Analyst","jobId":"2029641","location":"Bangalore, Karnataka, India","multi_location":["Bangalore, Karnataka, India"],"RemoteType":"Hybrid","postedDate":"${day(3)}","descriptionTeaser":"Pricing {braces} \\"quoted\\""},
+{"title":"Remote Analyst","jobId":"2029642","location":"India","RemoteType":"Remote","postedDate":"${day(1)}"}]}}};</script></html>`;
+
+test("phenom: parses embedded search results and is detected by auto", async () => {
+  assert.equal(phenomSearchUrl("https://careers.cisco.com/global/en/home"), "https://careers.cisco.com/global/en/search-results");
+  const { jobs, total } = parsePhenom(PHENOM_HTML, "https://careers.cisco.com/global/en/search-results?keywords=analyst", "phenom:x", true);
+  assert.equal(total, 2);
+  assert.equal(jobs[0]!.url, "https://careers.cisco.com/global/en/job/2029641/Pricing-Strategy-Analyst");
+  assert.equal(jobs[0]!.remote, "Hybrid");
+  assert.equal(jobs[1]!.remote, "Remote");
+  assert.deepEqual(detectSite(PHENOM_HTML), { type: "phenom", url: "https://careers.cisco.com/global/en/search-results" });
+  const urls: string[] = [];
+  const r = await findJobs(
+    { sources: [{ type: "auto", url: "https://jobs.cisco.com" }], include: ["analyst"] },
+    { now: () => NOW, fetchText: async (u) => (urls.push(u), PHENOM_HTML), fetchReader: async () => "" },
+  );
+  assert.equal(r.jobs.length, 2);
+  assert.ok(urls.includes("https://careers.cisco.com/global/en/search-results?keywords=analyst"));
+  assert.deepEqual(r.resolved?.[0]?.source.type, "phenom");
+});
+
+test("oracle: calls the recruiting REST endpoint and builds job links", async () => {
+  assert.deepEqual(parseOracleSite("https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions?keyword=x"), { origin: "https://jpmc.fa.oraclecloud.com", site: "CX_1001", lang: "en" });
+  const urls: string[] = [];
+  const r = await findJobs(
+    { sources: [{ type: "oracle", url: "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001" }], include: ["analyst"] },
+    {
+      now: () => NOW,
+      fetchText: async (u) => {
+        urls.push(u);
+        return JSON.stringify({ items: [{ TotalJobsCount: 1, requisitionList: [{ Id: "210601", Title: "Ops Analyst", PrimaryLocation: "Bengaluru, Karnataka, India", PostedDate: day(2).slice(0, 10), WorkplaceType: "Hybrid" }] }] });
+      },
+    },
+  );
+  assert.ok(decodeURIComponent(urls[0]!).includes('finder=findReqs;siteNumber=CX_1001,') && decodeURIComponent(urls[0]!).includes('keyword="analyst"'));
+  assert.equal(r.jobs[0]!.url, "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210601");
+  assert.equal(r.jobs[0]!.remote, "Hybrid");
+});
+
+test("paging: offset + nextOffset walk past the old 50 cap", async () => {
+  const many = { jobs: Array.from({ length: 130 }, (_, i) => ({ title: `Analyst ${i}`, location: { name: "India" }, absolute_url: `https://gh.test/a${i}`, updated_at: day(1) })) };
+  const f = async () => JSON.stringify(many);
+  const p1 = await findJobs({ sources: [{ type: "greenhouse", board: "acme" }], limit: 100 }, { fetchText: f, now: () => NOW });
+  assert.equal(p1.counts.returned, 100);
+  assert.equal(p1.counts.nextOffset, 100);
+  const p2 = await findJobs({ sources: [{ type: "greenhouse", board: "acme" }], limit: 100, offset: 100 }, { fetchText: f, now: () => NOW });
+  assert.equal(p2.counts.returned, 30);
+  assert.equal(p2.counts.nextOffset, null);
+  const capped = await findJobs({ sources: [{ type: "greenhouse", board: "acme" }], limit: 500 }, { fetchText: f, now: () => NOW });
+  assert.equal(capped.counts.returned, 100);
+});
+
+test("time budget: a hanging source is reported as failed, the rest still return", async () => {
+  const r = await findJobs(
+    { sources: [{ type: "lever", board: "slow" }, { type: "greenhouse", board: "acme" }] },
+    {
+      now: () => NOW,
+      budgetMs: 300,
+      fetchText: async (u) => (u.includes("lever") ? new Promise<string>(() => {}) : JSON.stringify(GH)),
+    },
+  );
+  assert.equal(r.failed.length, 1);
+  assert.match(r.failed[0]!.error, /time budget/);
+  assert.ok(r.jobs.length > 0);
+});
+
+test("companyName / slugVariants", () => {
+  assert.equal(companyName("https://jobs.cisco.com"), "cisco");
+  assert.equal(companyName("NatWest Group plc"), "NatWest");
+  assert.equal(companyName("bpinternational"), "bpinternational");
+  assert.deepEqual(slugVariants("Allianz Partners").slice(0, 2), ["allianzpartners", "allianz-partners"]);
+});

@@ -28,6 +28,9 @@ export type JobSourceType =
   | "personio"
   | "remoterocketship"
   | "hn"
+  | "phenom"
+  | "oracle"
+  | "company"
   | "auto";
 
 export type JobSource = {
@@ -36,6 +39,8 @@ export type JobSource = {
   url?: string;
   /** type=html only: regular expression (case-insensitive) a job link's href must match. */
   pattern?: string;
+  /** Optional company name. Used when the board cannot be read, to find the company's jobs another way (other job systems, web search, LinkedIn). */
+  company?: string;
 };
 
 export type JobsRequest = {
@@ -48,6 +53,8 @@ export type JobsRequest = {
   remoteOnly?: boolean;
   postedWithinDays?: number;
   limit?: number;
+  /** Skip this many matched jobs (paging). counts.nextOffset says where the next page starts. */
+  offset?: number;
   /** Also return `summary`: the job-description lines about remote/location/experience/pay (from the board API, no page scrape). */
   details?: boolean;
 };
@@ -69,8 +76,10 @@ export type Job = {
 
 export type JobsResult = {
   jobs: Job[];
-  counts: { fetched: number; matched: number; returned: number };
-  failed: Array<{ source: string; error: string }>;
+  counts: { fetched: number; matched: number; returned: number; offset: number; nextOffset: number | null };
+  failed: Array<{ source: string; error: string; tried?: string[] }>;
+  /** Sources that failed natively but were read another way (e.g. Workday rate limit -> rendered page, 404 slug -> found on another job system). */
+  fallbacks?: Array<{ source: string; via: string; reason: string }>;
   /** type=auto only: the job system found on each careers page, ready to save as a native source. */
   resolved?: Array<{ from: string; source: JobSource }>;
 };
@@ -80,19 +89,33 @@ export type JobsDeps = {
   /** POST a JSON body and return the response text (used by Workday). Injectable so tests stay offline. */
   postJson?: (url: string, body: unknown) => Promise<string>;
   /** Fetch a page through the JS-rendering reader (Jina) as markdown. Used for sites that block direct fetches. */
-  fetchReader?: (url: string) => Promise<string>;
+  fetchReader?: (url: string, opts?: ReaderOpts) => Promise<string>;
+  /** Web search (title + url). Used to find a company's job system when its board cannot be read. */
+  searchWeb?: (query: string) => Promise<Array<{ title: string; url: string }>>;
   now?: () => number;
+  /** Total time budget for one call (ms). Sources still running then are reported in `failed`, never silently dropped. */
+  budgetMs?: number;
 };
+
+export type ReaderOpts = { waitFor?: string; timeoutSec?: number };
 
 type Io = {
   fetchText: (url: string) => Promise<string>;
   postJson: (url: string, body: unknown) => Promise<string>;
-  fetchReader: (url: string) => Promise<string>;
+  fetchReader: (url: string, opts?: ReaderOpts) => Promise<string>;
+  searchWeb: (query: string) => Promise<Array<{ title: string; url: string }>>;
   now: number;
   resolved: Array<{ from: string; source: JobSource }>;
+  fallbacks: Array<{ source: string; via: string; reason: string }>;
+  tried: Map<JobSource, string[]>;
+  deadline: number;
 };
 
 const MAX_SOURCES = 25;
+/** Max jobs per call; page further with `offset` (counts.nextOffset). */
+const MAX_LIMIT = 100;
+/** One call must answer before the MCP client / serverless limit closes the connection (seen as CONNECTION_CLOSED). */
+const BUDGET_MS = 50_000;
 const MAX_CONCURRENCY = 6;
 const TIMEOUT_MS = 15_000;
 /** Big Ashby boards (Ramp, Airwallex with descriptions) pass 10MB; fetch-page streams and enforces this hard cap. */
@@ -107,14 +130,22 @@ async function defaultFetchText(url: string): Promise<string> {
 
 const READER_TIMEOUT_MS = 25_000;
 
-async function defaultFetchReader(url: string): Promise<string> {
+async function defaultSearchWeb(query: string): Promise<Array<{ title: string; url: string }>> {
+  const { searchWeb } = await import("./search");
+  const r = await searchWeb({ query, limit: 10 });
+  return r.results.map((h) => ({ title: h.title, url: h.url }));
+}
+
+async function defaultFetchReader(url: string, opts: ReaderOpts = {}): Promise<string> {
   if ((process.env.EMBER_RENDER ?? "jina").trim().toLowerCase() !== "jina") throw new Error("Reader fallback is disabled (EMBER_RENDER)");
   const { fetchPage } = await import("./fetch-page");
   const { assertPublicHttpUrl } = await import("./url-guard");
   const target = assertPublicHttpUrl(url).toString();
   const headers: Record<string, string> = { Accept: "text/plain", "X-Return-Format": "markdown" };
   if (process.env.JINA_API_KEY) headers.Authorization = `Bearer ${process.env.JINA_API_KEY}`;
-  const page = await fetchPage(`https://r.jina.ai/${target}`, { timeoutMs: READER_TIMEOUT_MS, maxBytes: 4_000_000, headers });
+  if (opts.waitFor) headers["X-Wait-For-Selector"] = opts.waitFor;
+  if (opts.timeoutSec) headers["X-Timeout"] = String(opts.timeoutSec);
+  const page = await fetchPage(`https://r.jina.ai/${target}`, { timeoutMs: READER_TIMEOUT_MS + (opts.timeoutSec ? opts.timeoutSec * 1000 : 0), maxBytes: 4_000_000, headers });
   return page.body;
 }
 
@@ -461,8 +492,69 @@ function normWorkday(body: string, b: { tenant: string; wd: string; site: string
   return { jobs, total: typeof data.total === "number" ? data.total : 0 };
 }
 
+/** Workday's global id for India in the `locationCountry` facet (same on every tenant). */
+const WORKDAY_INDIA = "c4f78be1a8f14da0ab49ce1162348a5e";
+const WORKDAY_WAIT = '[data-automation-id="jobTitle"], [data-automation-id="jobFoundText"], [data-automation-id="noJobsFound"]';
+
+/** Workday list page as rendered markdown (reader): job links look like https://<tenant>.<wd>.myworkdayjobs.com/<lang>/<site>/job/<Location>/<Title>_<ReqId>. */
+export function parseWorkdayRendered(md: string, b: { tenant: string; wd: string; site: string }, label: string, now: number): Job[] {
+  const host = `${b.tenant}.${b.wd}.myworkdayjobs.com`;
+  const linkRe = new RegExp(`\\[([^\\]]{2,200})\\]\\((https://${esc(host)}/(?:[a-z]{2}-[A-Z]{2}/)?${esc(b.site)}/job/[^)\\s]+)\\)`, "gi");
+  const hits = [...md.matchAll(linkRe)];
+  const out: Job[] = [];
+  const seen = new Set<string>();
+  hits.forEach((m, i) => {
+    const url = m[2]!.replace(/\/apply\/?$/, "");
+    const title = m[1]!.replace(/[*_#]/g, "").trim();
+    if (seen.has(url) || !title || /^(apply|view|read more)$/i.test(title)) return;
+    seen.add(url);
+    const after = md.slice((m.index ?? 0) + m[0].length, hits[i + 1]?.index ?? md.length).slice(0, 600);
+    const locText = after.match(/locations?\s*\n+\s*([^\n]{2,120})/i)?.[1]?.trim();
+    const pathLoc = decodeURIComponent(url.split("/job/")[1]?.split("/")[0] ?? "").replace(/-+/g, " ").trim();
+    const loc = locText && !/^posted/i.test(locText) ? locText : pathLoc;
+    out.push({ title, company: b.tenant, location: loc, remote: remoteFromText(loc), url, posted: workdayPosted(after, now), pay: null, source: label });
+  });
+  return out;
+}
+
+/** Workday blocks Ember's server IP (429). Read the same search through the JS-rendering reader instead. */
+async function fetchWorkdayRendered(b: { tenant: string; wd: string; site: string }, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
+  const terms = clean(req.include).slice(0, WORKDAY_MAX_TERMS);
+  const india = clean(req.locations).some((l) => /india/i.test(l));
+  const out: Job[] = [];
+  let lastErr: unknown = null;
+  for (const term of terms.length ? terms : [""]) {
+    const q = new URLSearchParams();
+    if (term) q.set("q", term);
+    if (india) q.set("locationCountry", WORKDAY_INDIA);
+    const url = `https://${b.tenant}.${b.wd}.myworkdayjobs.com/${b.site}${q.toString() ? `?${q}` : ""}`;
+    try {
+      const md = await io.fetchReader(url, { waitFor: WORKDAY_WAIT, timeoutSec: 15 });
+      const jobs = parseWorkdayRendered(md, b, label, io.now);
+      if (!jobs.length && !/jobFoundText|\b\d+\s+jobs?\s+found|no jobs found/i.test(md)) throw new Error("Workday page did not finish loading in the reader");
+      out.push(...jobs);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  if (!out.length && lastErr) throw lastErr;
+  return out;
+}
+
 async function fetchWorkday(src: JobSource, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
   const b = parseWorkdayBoard(needBoard(src));
+  try {
+    return await fetchWorkdayApi(b, req, io, label);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/\b404\b/.test(msg)) throw err; // wrong tenant/site: the company fallback handles it
+    const jobs = await fetchWorkdayRendered(b, req, io, label);
+    io.fallbacks.push({ source: label, via: "workday rendered page", reason: msg.slice(0, 80) });
+    return jobs;
+  }
+}
+
+async function fetchWorkdayApi(b: { tenant: string; wd: string; site: string }, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
   const endpoint = `https://${b.tenant}.${b.wd}.myworkdayjobs.com/wday/cxs/${b.tenant}/${b.site}/jobs`;
   const terms = clean(req.include).slice(0, WORKDAY_MAX_TERMS);
   const searches = terms.length ? terms : [""];
@@ -1507,7 +1599,7 @@ async function readPage(url: string, io: Io): Promise<string[]> {
     /* blocked: the reader below */
   }
   const direct = pages[0] ?? "";
-  if (!detectAts(direct) && !ownSiteJobs(direct, url, "").length) {
+  if (!detectSite(direct) && !ownSiteJobs(direct, url, "").length) {
     try {
       pages.push(await io.fetchReader(url));
     } catch {
@@ -1523,7 +1615,7 @@ async function fetchAuto(src: JobSource, req: JobsRequest, io: Io): Promise<Job[
   new URL(url);
   const label = sourceLabel(src);
   const visited: Array<{ url: string; pages: string[] }> = [{ url, pages: await readPage(url, io) }];
-  const found = (pages: string[]) => pages.map(detectAts).find((x) => x) ?? null;
+  const found = (pages: string[]) => pages.map(detectSite).find((x) => x) ?? null;
   let ats = found(visited[0]!.pages);
   if (!ats) {
     // One hop: the careers page often only links to an "Open roles" page that embeds the job system.
@@ -1542,7 +1634,7 @@ async function fetchAuto(src: JobSource, req: JobsRequest, io: Io): Promise<Job[
   }
   if (ats) {
     io.resolved.push({ from: url, source: ats });
-    return fetchSource(ats, req, io);
+    return fetchSource(ats, req, io, false);
   }
   // No job system: careers pages built in the site's own CMS list jobs as /career/<slug> style links.
   for (const v of visited) {
@@ -1654,7 +1746,351 @@ async function fetchHn(io: Io, label: string, details: boolean): Promise<Job[]> 
     .filter((j): j is Job => j !== null);
 }
 
-async function fetchSource(src: JobSource, req: JobsRequest, io: Io): Promise<Job[]> {
+// ---------------------------------------------------------------------------
+// Phenom career sites (e.g. careers.cisco.com/global/en/search-results). The server-rendered page embeds the first
+// 10 results of a search in `phApp.ddo` (eagerLoadRefineSearch); `from=N&s=1` pages through them.
+// ---------------------------------------------------------------------------
+const PHENOM_PAGE = 10;
+const PHENOM_MAX_PAGES = 4;
+
+/** The JSON object that starts at `start` (an opening brace), or null. */
+function jsonObjectAt(text: string, start: number): unknown {
+  let depth = 0;
+  let inStr = false;
+  for (let k = start; k < text.length; k++) {
+    const c = text[k];
+    if (inStr) {
+      if (c === "\\") k++;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) {
+      try {
+        return JSON.parse(text.slice(start, k + 1));
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+export function isPhenom(html: string): boolean {
+  return /phApp\.ddo\s*=/.test(html) || /cdn\.phenompeople\.com/.test(html);
+}
+
+/** Phenom base (https://host/<country>/<lang>/) declared by the page, if any. */
+function phenomBase(html: string): string | null {
+  return html.match(/"baseUrl":"(https:\/\/[^"]+?\/)"/)?.[1] ?? html.match(/<link[^>]*rel="canonical"[^>]*href="(https:\/\/[^"?#]+)/i)?.[1] ?? null;
+}
+
+/** Any job system a careers page uses: the API boards, Phenom sites, or Oracle Recruiting Cloud links. */
+export function detectSite(page: string): JobSource | null {
+  const ats = detectAts(page);
+  if (ats) return ats;
+  if (isPhenom(page)) {
+    const base = phenomBase(page);
+    if (base) return { type: "phenom", url: phenomSearchUrl(base.endsWith("/") ? `${base}x` : base) };
+  }
+  const oracle = page.match(/https:\/\/[a-z0-9-]+\.fa\.[a-z0-9-]+\.oraclecloud\.com\/hcmUI\/CandidateExperience\/[a-z]{2}(?:-[A-Z]{2})?\/sites\/[A-Za-z0-9_-]+/i)?.[0];
+  return oracle ? sourceFromUrl(oracle) : null;
+}
+
+/** Search-results URL for a Phenom site page (keeps the /<country>/<lang> prefix). */
+export function phenomSearchUrl(pageUrl: string): string {
+  const u = new URL(pageUrl);
+  const prefix = u.pathname.match(/^\/([a-z]{2,8})\/([a-z]{2}(?:[-_][a-z]{2})?)\//i)?.[0] ?? "/";
+  return `${u.origin}${prefix}search-results`;
+}
+
+export function parsePhenom(html: string, pageUrl: string, label: string, details: boolean): { jobs: Job[]; total: number } {
+  const i = html.indexOf('"eagerLoadRefineSearch"');
+  if (i < 0) throw new Error("Phenom page has no embedded search results");
+  const data = rec(jsonObjectAt(html, html.indexOf("{", i)));
+  const base = phenomSearchUrl(pageUrl).replace(/search-results$/, "");
+  const company = new URL(pageUrl).hostname.replace(/^(www|careers|jobs)\./, "").split(".")[0] ?? "";
+  const jobs = arr(rec(data.data).jobs).map((j) => {
+    const r = rec(j);
+    const title = s(r.title);
+    const id = s(r.jobId) || s(r.reqId);
+    const multi = arr(r.multi_location).map(s).filter(Boolean);
+    const loc = [s(r.location) || s(r.cityStateCountry), ...multi.filter((x) => x !== s(r.location))].slice(0, 6).join(" | ");
+    const remoteType = s(r.RemoteType) || s(r.remoteType) || s(r.workplaceType);
+    return {
+      title,
+      company,
+      location: remoteType && !/^(no|onsite|on-site|none)$/i.test(remoteType) ? `${loc} (${remoteType})` : loc,
+      remote: /remote/i.test(remoteType) ? ("Remote" as const) : /hybrid/i.test(remoteType) ? ("Hybrid" as const) : remoteFromText(loc),
+      url: `${base}job/${enc(id)}/${title.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+      posted: toIso(r.postedDate) ?? toIso(r.dateCreated),
+      pay: null,
+      source: label,
+      ...(details ? { summary: s(r.descriptionTeaser).slice(0, SUMMARY_CHARS) || undefined } : {}),
+    };
+  });
+  return { jobs: jobs.filter((j) => j.title), total: typeof data.totalHits === "number" ? data.totalHits : 0 };
+}
+
+async function fetchPhenom(src: JobSource, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
+  const raw = src.url?.trim();
+  if (!raw) throw new Error("phenom source needs a url (the site's search-results page)");
+  const searchUrl = phenomSearchUrl(raw);
+  const terms = clean(req.include).slice(0, MAX_TERMS);
+  const out: Job[] = [];
+  for (const term of terms.length ? terms : [""]) {
+    for (let page = 0; page < PHENOM_MAX_PAGES; page++) {
+      const q = new URLSearchParams();
+      if (term) q.set("keywords", term);
+      if (page) {
+        q.set("from", String(page * PHENOM_PAGE));
+        q.set("s", "1");
+      }
+      const url = `${searchUrl}${q.toString() ? `?${q}` : ""}`;
+      const { jobs, total } = parsePhenom(await io.fetchText(url), url, label, req.details === true);
+      out.push(...jobs);
+      if (jobs.length < PHENOM_PAGE || (page + 1) * PHENOM_PAGE >= total) break;
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Oracle Recruiting Cloud (…oraclecloud.com/hcmUI/CandidateExperience/<lang>/sites/<SITE>). The page is all
+// script, but the site reads its jobs from a public REST endpoint, which we call directly.
+// ---------------------------------------------------------------------------
+const ORACLE_PAGE = 25;
+const ORACLE_MAX_PAGES = 3;
+
+export function parseOracleSite(raw: string): { origin: string; site: string; lang: string } {
+  const u = new URL(raw);
+  if (!/\.oraclecloud\.com$/i.test(u.hostname)) throw new Error("oracle source url must be an …oraclecloud.com careers page");
+  const m = u.pathname.match(/\/CandidateExperience\/([a-z]{2}(?:-[A-Z]{2})?)\/sites\/([A-Za-z0-9_-]+)/i);
+  const site = m?.[2] ?? u.searchParams.get("siteNumber") ?? "";
+  if (!site) throw new Error("oracle source url must contain /CandidateExperience/<lang>/sites/<SITE>");
+  return { origin: u.origin, site, lang: m?.[1] ?? "en" };
+}
+
+export function normOracle(body: string, o: { origin: string; site: string; lang: string }, label: string): { jobs: Job[]; total: number } {
+  const item = rec(arr(rec(parseJson(body)).items)[0]);
+  const company = o.origin.replace(/^https:\/\//, "").split(".")[0] ?? "";
+  const jobs = arr(item.requisitionList).flatMap((x) => {
+    const r = rec(x);
+    const id = s(r.Id);
+    const title = s(r.Title);
+    if (!id || !title) return [];
+    const secondary = arr(r.secondaryLocations).map((l) => s(rec(l).Name)).filter(Boolean);
+    const loc = [s(r.PrimaryLocation), ...secondary].filter(Boolean).slice(0, 6).join(" | ");
+    const wp = s(r.WorkplaceType) || s(r.WorkplaceTypeCode);
+    return [
+      {
+        title,
+        company,
+        location: wp ? `${loc} (${wp})` : loc,
+        remote: /remote/i.test(wp) ? ("Remote" as const) : /hybrid/i.test(wp) ? ("Hybrid" as const) : remoteFromText(loc),
+        url: `${o.origin}/hcmUI/CandidateExperience/${o.lang}/sites/${o.site}/job/${enc(id)}`,
+        posted: toIso(r.PostedDate),
+        pay: null,
+        source: label,
+      },
+    ];
+  });
+  return { jobs, total: typeof item.TotalJobsCount === "number" ? item.TotalJobsCount : 0 };
+}
+
+async function fetchOracle(src: JobSource, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
+  const o = parseOracleSite(src.url?.trim() || "");
+  const terms = clean(req.include).slice(0, MAX_TERMS);
+  const out: Job[] = [];
+  for (const term of terms.length ? terms : [""]) {
+    for (let page = 0; page < ORACLE_MAX_PAGES; page++) {
+      const finder = [`siteNumber=${o.site}`, "facetsList=LOCATIONS", `limit=${ORACLE_PAGE}`, `offset=${page * ORACLE_PAGE}`, "sortBy=POSTING_DATES_DESC"];
+      if (term) finder.push(`keyword="${term.replace(/[",;]/g, " ")}"`);
+      const url = `${o.origin}/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations&finder=${encodeURIComponent(`findReqs;${finder.join(",")}`)}`;
+      const { jobs, total } = normOracle(await io.fetchText(url), o, label);
+      out.push(...jobs);
+      if (jobs.length < ORACLE_PAGE || (page + 1) * ORACLE_PAGE >= total) break;
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Company fallback. When a board cannot be read (404 slug, no job system detected, Workday blocked), find the
+// company's jobs another way instead of returning an error:
+//   1. same company slug on the other API job systems (Greenhouse, Lever, Ashby, SmartRecruiters, Workable),
+//   2. web search for the company's careers / job-system pages, then detect the job system there,
+//   3. LinkedIn public search for "<company> <keyword>", keeping only that company's postings.
+// type=company runs the same chain directly (board = company name, e.g. "Cisco").
+// ---------------------------------------------------------------------------
+const NAME_NOISE = /\b(inc|llc|ltd|limited|plc|corp|corporation|company|co|group|holdings|global|international|careers?|jobs|external|the|pvt|private|gmbh|ag|sa|bv)\b/gi;
+
+export function companyName(raw: string): string {
+  return raw
+    .replace(/https?:\/\/[^\s]+/g, (u) => {
+      try {
+        const parts = new URL(u).hostname.split(".").filter((p) => !/^(www|careers?|jobs|apply|boards|job-boards|en|global)$/i.test(p));
+        return parts.length > 1 ? parts[parts.length - 2]! : parts[0] ?? "";
+      } catch {
+        return "";
+      }
+    })
+    .replace(/[_.]+/g, " ")
+    .replace(NAME_NOISE, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function slugVariants(name: string): string[] {
+  const words = name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const joined = words.join("");
+  return [...new Set([joined, words.join("-"), `${joined}inc`, `${joined}hq`, words[0]!, `${joined}careers`])].filter((x) => x.length >= 2).slice(0, 5);
+}
+
+const SLUG_TYPES: JobSourceType[] = ["greenhouse", "lever", "ashby", "smartrecruiters", "workable"];
+
+/** A job system referenced by a URL (a search hit or a link), including Phenom/Oracle careers sites. */
+export function sourceFromUrl(url: string): JobSource | null {
+  const ats = detectAts(url);
+  if (ats) return ats;
+  if (/\.oraclecloud\.com\/hcmUI\/CandidateExperience\//i.test(url)) {
+    try {
+      const o = parseOracleSite(url);
+      return { type: "oracle", url: `${o.origin}/hcmUI/CandidateExperience/${o.lang}/sites/${o.site}` };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function nameMatches(company: string, name: string): boolean {
+  const a = company.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const b = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return !!a && !!b && (a.includes(b) || b.includes(a));
+}
+
+async function tryOne(src: JobSource, req: JobsRequest, io: Io, tried: string[]): Promise<Job[] | null> {
+  tried.push(sourceLabel(src));
+  try {
+    const jobs = await fetchSource(src, req, io, false);
+    return jobs.length || src.type !== "auto" ? jobs : null;
+  } catch {
+    return null;
+  }
+}
+
+async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, io: Io, tried: string[], skip: Set<string>): Promise<{ jobs: Job[]; via: JobSource | "linkedin" } | null> {
+  const label = sourceLabel(from);
+  // 1. Same slug on the other API job systems (cheap; run together).
+  const guesses = slugVariants(name)
+    .slice(0, 3)
+    .flatMap((slug) => SLUG_TYPES.map((type) => ({ type, board: slug }) as JobSource))
+    .filter((g) => !skip.has(sourceLabel(g)));
+  const slugHits = await Promise.all(
+    guesses.map(async (g) => {
+      tried.push(sourceLabel(g));
+      try {
+        const jobs = await fetchSource(g, req, io, false);
+        return jobs.length && jobs.some((j) => nameMatches(j.company || g.board!, name)) ? { g, jobs } : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  const hit = slugHits.find((x) => x);
+  if (hit) return { jobs: hit.jobs, via: hit.g };
+  if (Date.now() > io.deadline - 8_000) return null;
+
+  // 2. Web search: job-system URLs in the results, else the company's own careers pages.
+  try {
+    const hits = [
+      ...(await io.searchWeb(`${name} careers jobs`).catch(() => [])),
+      ...(await io.searchWeb(`${name} jobs myworkdayjobs OR greenhouse OR lever OR oraclecloud`).catch(() => [])),
+    ];
+    const candidates: JobSource[] = [];
+    for (const h of hits) {
+      const direct = sourceFromUrl(h.url);
+      if (direct) candidates.push(direct);
+    }
+    const key = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6);
+    for (const h of hits) {
+      let host = "";
+      try {
+        host = new URL(h.url).hostname.toLowerCase();
+      } catch {
+        continue;
+      }
+      if (key && host.replace(/[^a-z0-9]/g, "").includes(key) && /career|jobs|job|join|work/i.test(h.url + h.title)) candidates.push({ type: "auto", url: h.url });
+    }
+    const uniq = candidates.filter((c, i) => candidates.findIndex((x) => sourceLabel(x) === sourceLabel(c)) === i && !skip.has(sourceLabel(c))).slice(0, 4);
+    for (const c of uniq) {
+      if (Date.now() > io.deadline - 6_000) break;
+      const jobs = await tryOne(c, req, io, tried);
+      if (jobs) {
+        const resolved = c.type === "auto" ? io.resolved.find((r) => r.from === c.url)?.source ?? c : c;
+        return { jobs, via: resolved };
+      }
+    }
+  } catch {
+    /* search unavailable: LinkedIn below */
+  }
+  if (Date.now() > io.deadline - 6_000) return null;
+
+  // 3. LinkedIn public search, this company's postings only.
+  const terms = clean(req.include).slice(0, 2);
+  tried.push("linkedin");
+  try {
+    const location = clean(req.locations).find((l) => l.toLowerCase() !== "remote") || "India";
+    const li = await fetchLinkedIn({ type: "linkedin", board: location }, { ...req, include: (terms.length ? terms : [""]).map((t) => `${name} ${t}`.trim()) }, io, `${label} via linkedin`);
+    const own = li.filter((j) => nameMatches(j.company, name));
+    if (own.length) return { jobs: own, via: "linkedin" };
+  } catch {
+    /* nothing left */
+  }
+  return null;
+}
+
+/** Native read failed (or found nothing to read): try the company fallback before reporting a failure. */
+async function withFallback(src: JobSource, req: JobsRequest, io: Io, err: unknown): Promise<Job[]> {
+  const msg = err instanceof Error ? err.message : String(err);
+  const label = sourceLabel(src);
+  const hint = src.company?.trim() || (src.type === "workday" ? src.board?.split(".")[0] ?? "" : src.board?.includes("/") || src.board?.includes(".") ? "" : src.board ?? "") || src.url || "";
+  const name = companyName(hint);
+  const tried = io.tried.get(src) ?? [];
+  io.tried.set(src, tried);
+  if (!name || name.length < 2) throw err;
+  const found = await findCompanyJobs(name, src, req, io, tried, new Set([label]));
+  if (!found) throw err;
+  const via = found.via === "linkedin" ? "linkedin (company's postings)" : sourceLabel(found.via);
+  io.fallbacks.push({ source: label, via, reason: msg.slice(0, 80) });
+  if (found.via !== "linkedin") io.resolved.push({ from: label, source: found.via });
+  return found.jobs;
+}
+
+/** Errors that mean "this board address is wrong or unreadable", not "the network blipped". */
+function fallbackWorthy(src: JobSource, msg: string): boolean {
+  if (["remotive", "wwr", "himalayas", "jobicy", "workingnomads", "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "url", "html"].includes(src.type)) return false;
+  return /\b(404|403|410|429|5\d\d)\b|No supported job system|not finish loading|no embedded search|needs a board|must look like|Invalid JSON|Unexpected token|timed? ?out|aborted/i.test(msg);
+}
+
+async function fetchSource(src: JobSource, req: JobsRequest, io: Io, fallback = true): Promise<Job[]> {
+  if (!fallback) return fetchNative(src, req, io);
+  try {
+    const jobs = await fetchNative(src, req, io);
+    // An empty board for a named company is suspicious (wrong slug that still answers): try the fallback once.
+    if (!jobs.length && src.type === "auto") throw new Error("No jobs found on this careers page");
+    return jobs;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!fallbackWorthy(src, msg) && !(src.type === "auto" && /No jobs found/.test(msg))) throw err;
+    return withFallback(src, req, io, err);
+  }
+}
+
+async function fetchNative(src: JobSource, req: JobsRequest, io: Io): Promise<Job[]> {
   const fetchText = io.fetchText;
   const label = sourceLabel(src);
   switch (src.type) {
@@ -1745,6 +2181,20 @@ async function fetchSource(src: JobSource, req: JobsRequest, io: Io): Promise<Jo
       return fetchHn(io, label, req.details === true);
     case "auto":
       return fetchAuto(src, req, io);
+    case "phenom":
+      return fetchPhenom(src, req, io, label);
+    case "oracle":
+      return fetchOracle(src, req, io, label);
+    case "company": {
+      const name = companyName(src.board?.trim() || src.company?.trim() || "");
+      if (!name) throw new Error("company source needs board = the company name, e.g. \"Cisco\"");
+      const tried = io.tried.get(src) ?? [];
+      io.tried.set(src, tried);
+      const found = await findCompanyJobs(name, src, req, io, tried, new Set());
+      if (!found) throw new Error(`Could not find ${name}'s jobs on any job system, by web search, or on LinkedIn`);
+      if (found.via !== "linkedin") io.resolved.push({ from: label, source: found.via });
+      return found.jobs;
+    }
     case "url": {
       const u = src.url?.trim();
       if (!u) throw new Error("url source needs a url");
@@ -1788,10 +2238,16 @@ export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<J
     fetchText: deps.fetchText ?? defaultFetchText,
     postJson: deps.postJson ?? defaultPostJson,
     fetchReader: deps.fetchReader ?? defaultFetchReader,
+    // Tests inject fetchText to stay offline; they must not reach the real search engine through the fallback.
+    searchWeb: deps.searchWeb ?? (deps.fetchText || deps.postJson || deps.fetchReader ? async () => [] : defaultSearchWeb),
     now,
     resolved: [],
+    fallbacks: [],
+    tried: new Map(),
+    deadline: Date.now() + (deps.budgetMs ?? BUDGET_MS),
   };
-  const limit = Math.min(50, Math.max(1, Math.floor(req.limit ?? 20)));
+  const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(req.limit ?? 20)));
+  const offset = Math.max(0, Math.floor(req.offset ?? 0));
 
   const results: PromiseSettledResult<Job[]>[] = new Array(sources.length);
   let next = 0;
@@ -1799,10 +2255,21 @@ export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<J
     while (next < sources.length) {
       const i = next++;
       const src = sources[i]!;
+      const left = io.deadline - Date.now();
+      if (left <= 50) {
+        results[i] = { status: "rejected", reason: new Error("Not started: this call's time budget was used up by other sources. Re-run this source on its own.") };
+        continue;
+      }
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        results[i] = { status: "fulfilled", value: await fetchSource(src, req, io) };
+        const timeout = new Promise<never>((_, rej) => {
+          timer = setTimeout(() => rej(new Error(`Timed out after ${Math.round(left / 1000)}s (call time budget). Re-run this source on its own.`)), left);
+        });
+        results[i] = { status: "fulfilled", value: await Promise.race([fetchSource(src, req, io), timeout]) };
       } catch (reason) {
         results[i] = { status: "rejected", reason };
+      } finally {
+        clearTimeout(timer);
       }
     }
   };
@@ -1814,7 +2281,8 @@ export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<J
     if (r.status === "fulfilled") all.push(...r.value);
     else {
       const msg = r.reason instanceof Error ? r.reason.message : String(r.reason);
-      failed.push({ source: sourceLabel(sources[i]!), error: msg.slice(0, 200) });
+      const tried = io.tried.get(sources[i]!);
+      failed.push({ source: sourceLabel(sources[i]!), error: msg.slice(0, 200), ...(tried?.length ? { tried: [...new Set(tried)].slice(0, 20) } : {}) });
     }
   });
 
@@ -1854,15 +2322,16 @@ export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<J
   }
 
   scored.sort((a, b) => b.score - a.score);
-  const jobs = scored.slice(0, limit).map((x) => {
+  const jobs = scored.slice(offset, offset + limit).map((x) => {
     if (req.details) return x.job;
     const { summary: _drop, ...rest } = x.job;
     return rest;
   });
   return {
     jobs,
-    counts: { fetched: all.length, matched: scored.length, returned: jobs.length },
+    counts: { fetched: all.length, matched: scored.length, returned: jobs.length, offset, nextOffset: offset + jobs.length < scored.length ? offset + jobs.length : null },
     failed,
+    ...(io.fallbacks.length ? { fallbacks: io.fallbacks } : {}),
     ...(io.resolved.length ? { resolved: io.resolved } : {}),
   };
 }

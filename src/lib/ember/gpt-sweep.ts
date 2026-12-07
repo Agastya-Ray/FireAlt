@@ -519,7 +519,7 @@ async function fetchSlice(s: GptSlice): Promise<{ jobs: Job[]; failed: string[] 
   const strict = all.filter((x) => !isLooseSource(x)).slice(0, 25);
   const loose = all.filter(isLooseSource).slice(0, 25);
   const include = (s as GptSlice & { include?: string[] }).include ?? SHARED_PARAMS.include;
-  const base = { include, exclude: SHARED_PARAMS.exclude, details: true, limit: 80 };
+  const base = { include, exclude: SHARED_PARAMS.exclude, details: true, limit: 100 };
   const calls: Promise<{ jobs: Job[]; failed: { source: string; error: string }[] }>[] = [];
   if (strict.length)
     calls.push(

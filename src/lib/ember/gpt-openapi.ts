@@ -102,7 +102,8 @@ export function gptOpenApi(origin: string) {
                     excludeLocations: { type: "array", items: { type: "string" } },
                     remoteOnly: { type: "boolean" },
                     postedWithinDays: { type: "integer" },
-                    limit: { type: "integer" },
+                    limit: { type: "integer", description: "Max 100" },
+                    offset: { type: "integer", description: "Use counts.nextOffset to read matches past the limit" },
                     details: {
                       type: "boolean",
                       description: "Also return JD lines on remote/location/experience/pay",

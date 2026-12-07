@@ -2103,7 +2103,12 @@ async function withFallback(src: JobSource, req: JobsRequest, io: Io, err: unkno
   const via = found.via === "linkedin" ? "linkedin (company's postings)" : sourceLabel(found.via);
   io.fallbacks.push({ source: label, via, reason: msg.slice(0, 80) });
   if (found.via !== "linkedin") io.resolved.push({ from: label, source: found.via });
-  return found.jobs;
+  return named(found.jobs, name);
+}
+
+/** Job systems often name the company by a tenant code (e.g. Oracle "efet" for Hilton): show the real name. */
+function named(jobs: Job[], name: string): Job[] {
+  return jobs.map((j) => (nameMatches(j.company, name) ? j : { ...j, company: name }));
 }
 
 /** Errors that mean "this board address is wrong or unreadable", not "the network blipped". */
@@ -2229,7 +2234,8 @@ async function fetchNative(src: JobSource, req: JobsRequest, io: Io): Promise<Jo
       const found = await findCompanyJobs(name, src, req, io, tried, new Set());
       if (!found) throw new Error(`Could not find ${name}'s jobs on any job system, by web search, or on LinkedIn`);
       if (found.via !== "linkedin") io.resolved.push({ from: label, source: found.via });
-      return found.jobs;
+      io.fallbacks.push({ source: label, via: found.via === "linkedin" ? "linkedin (company's postings)" : sourceLabel(found.via), reason: "company lookup" });
+      return named(found.jobs, name);
     }
     case "url": {
       const u = src.url?.trim();

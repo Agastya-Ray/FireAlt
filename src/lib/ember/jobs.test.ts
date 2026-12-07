@@ -1175,3 +1175,28 @@ test("companyName / slugVariants", () => {
   assert.equal(companyName("bpinternational"), "bpinternational");
   assert.deepEqual(slugVariants("Allianz Partners").slice(0, 2), ["allianzpartners", "allianz-partners"]);
 });
+
+test("company fallback uses LinkedIn's company filter when the company page gives an id", async () => {
+  const urls: string[] = [];
+  const html = `<li><a href="https://in.linkedin.com/jobs/view/analyst-at-salesforce-333"></a><h3 class="base-search-card__title">Business Analyst</h3><h4 class="base-search-card__subtitle">Salesforce</h4><span class="job-search-card__location">Hyderabad, Telangana, India</span></li>`;
+  const r = await findJobs(
+    { sources: [{ type: "company", board: "Salesforce" }], include: ["analyst"], locations: ["india", "remote"] },
+    {
+      now: () => NOW,
+      fetchText: async (u) => {
+        urls.push(u);
+        if (u === "https://www.linkedin.com/company/salesforce") return `<a href="https://www.linkedin.com/jobs/salesforce-jobs-worldwide?f_C=3185&amp;trk=x">See jobs</a>`;
+        if (u.includes("jobs-guest") && u.includes("f_C=3185") && u.includes("start=0")) return html;
+        if (u.includes("jobs-guest")) return "";
+        throw new Error("Fetch failed (404)");
+      },
+      fetchReader: async () => "",
+      searchWeb: async () => [],
+    },
+  );
+  assert.equal(r.failed.length, 0);
+  assert.equal(r.jobs[0]!.title, "Business Analyst");
+  const li = new URL(urls.find((u) => u.includes("f_C=3185"))!);
+  assert.equal(li.searchParams.get("keywords"), "analyst");
+  assert.equal(li.searchParams.get("f_WT"), null);
+});

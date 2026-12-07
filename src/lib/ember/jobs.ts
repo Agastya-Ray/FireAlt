@@ -504,7 +504,7 @@ export function parseWorkdayRendered(md: string, b: { tenant: string; wd: string
   const out: Job[] = [];
   const seen = new Set<string>();
   hits.forEach((m, i) => {
-    const url = m[2]!.replace(/\/apply\/?$/, "");
+    const url = m[2]!.replace(/[?#].*$/, "").replace(/\/apply\/?$/, "");
     const title = m[1]!.replace(/[*_#]/g, "").trim();
     if (seen.has(url) || !title || /^(apply|view|read more)$/i.test(title)) return;
     seen.add(url);
@@ -1385,7 +1385,7 @@ export function parseLinkedInMarkdown(md: string, now: number, remoteFlag: boole
   });
 }
 
-async function fetchLinkedIn(src: JobSource, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
+async function fetchLinkedIn(src: JobSource, req: JobsRequest, io: Io, label: string, companyId?: string): Promise<Job[]> {
   const location = src.board?.trim() || "India";
   const remote = req.remoteOnly === true || clean(req.locations).some((l) => l.toLowerCase() === "remote");
   const terms = clean(req.include).slice(0, MAX_TERMS);
@@ -1398,6 +1398,7 @@ async function fetchLinkedIn(src: JobSource, req: JobsRequest, io: Io, label: st
     for (let page = 0; page < LINKEDIN_PAGES; page++) {
       const q = new URLSearchParams({ keywords: term, location, start: String(page * LINKEDIN_PAGE) });
       if (remote) q.set("f_WT", "2");
+      if (companyId) q.set("f_C", companyId);
       if (req.postedWithinDays && req.postedWithinDays > 0) q.set("f_TPR", `r${Math.round(req.postedWithinDays * 86_400)}`);
       const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?${q}`;
       let jobs: Job[] = [];
@@ -2039,16 +2040,51 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
   }
   if (Date.now() > io.deadline - 6_000) return null;
 
-  // 3. LinkedIn public search, this company's postings only.
-  const terms = clean(req.include).slice(0, 2);
+  // 3. LinkedIn public search, this company's postings only. Prefer LinkedIn's company filter (f_C, id read from
+  // the company page); keyword "<company> <term>" is the fallback (it drowns in other firms for names like Salesforce).
+  const terms = clean(req.include).slice(0, MAX_TERMS);
+  const location = clean(req.locations).find((l) => l.toLowerCase() !== "remote") || "India";
+  // Don't force LinkedIn's remote filter here: company postings in India offices are wanted too; findJobs filters after.
+  const liReq = { ...req, locations: clean(req.locations).filter((l) => l.toLowerCase() !== "remote") };
+  const liLabel = `${label} via linkedin`;
+  try {
+    const id = await linkedInCompanyId(name, io);
+    if (id) {
+      tried.push(`linkedin company ${id}`);
+      const li = await fetchLinkedIn({ type: "linkedin", board: location }, { ...liReq, include: terms.length ? terms : ["analyst"] }, io, liLabel, id);
+      if (li.length) return { jobs: li, via: "linkedin" };
+    }
+  } catch {
+    /* keyword search below */
+  }
+  if (Date.now() > io.deadline - 4_000) return null;
   tried.push("linkedin");
   try {
-    const location = clean(req.locations).find((l) => l.toLowerCase() !== "remote") || "India";
-    const li = await fetchLinkedIn({ type: "linkedin", board: location }, { ...req, include: (terms.length ? terms : [""]).map((t) => `${name} ${t}`.trim()) }, io, `${label} via linkedin`);
+    const li = await fetchLinkedIn({ type: "linkedin", board: location }, { ...liReq, include: (terms.length ? terms : [""]).slice(0, 2).map((t) => `${name} ${t}`.trim()) }, io, liLabel);
     const own = li.filter((j) => nameMatches(j.company, name));
     if (own.length) return { jobs: own, via: "linkedin" };
   } catch {
     /* nothing left */
+  }
+  return null;
+}
+
+/** LinkedIn's numeric company id (for the f_C job filter), read from the public company page. */
+export function parseLinkedInCompanyId(page: string): string | null {
+  return page.match(/[?&](?:amp;)?f_C=(\d+)/)?.[1] ?? page.match(/urn(?::|%3A)li(?::|%3A)(?:organization|company|fsd_company)(?::|%3A)(\d+)/i)?.[1] ?? null;
+}
+
+async function linkedInCompanyId(name: string, io: Io): Promise<string | null> {
+  for (const slug of slugVariants(name).slice(0, 2)) {
+    const url = `https://www.linkedin.com/company/${slug}`;
+    for (const read of [io.fetchText, io.fetchReader]) {
+      try {
+        const id = parseLinkedInCompanyId(await read(url));
+        if (id) return id;
+      } catch {
+        /* next */
+      }
+    }
   }
   return null;
 }
@@ -2067,7 +2103,12 @@ async function withFallback(src: JobSource, req: JobsRequest, io: Io, err: unkno
   const via = found.via === "linkedin" ? "linkedin (company's postings)" : sourceLabel(found.via);
   io.fallbacks.push({ source: label, via, reason: msg.slice(0, 80) });
   if (found.via !== "linkedin") io.resolved.push({ from: label, source: found.via });
-  return found.jobs;
+  return named(found.jobs, name);
+}
+
+/** Job systems often name the company by a tenant code (e.g. Oracle "efet" for Hilton): show the real name. */
+function named(jobs: Job[], name: string): Job[] {
+  return jobs.map((j) => (nameMatches(j.company, name) ? j : { ...j, company: name }));
 }
 
 /** Errors that mean "this board address is wrong or unreadable", not "the network blipped". */
@@ -2193,7 +2234,8 @@ async function fetchNative(src: JobSource, req: JobsRequest, io: Io): Promise<Jo
       const found = await findCompanyJobs(name, src, req, io, tried, new Set());
       if (!found) throw new Error(`Could not find ${name}'s jobs on any job system, by web search, or on LinkedIn`);
       if (found.via !== "linkedin") io.resolved.push({ from: label, source: found.via });
-      return found.jobs;
+      io.fallbacks.push({ source: label, via: found.via === "linkedin" ? "linkedin (company's postings)" : sourceLabel(found.via), reason: "company lookup" });
+      return named(found.jobs, name);
     }
     case "url": {
       const u = src.url?.trim();

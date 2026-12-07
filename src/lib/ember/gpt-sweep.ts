@@ -14,6 +14,7 @@ import seenClaude from "../../../data/gpt/seen-claude.json";
 import slicesFile from "../../../data/gpt/slices.json";
 import { dedupKey } from "./sweep.ts";
 import { findJobs, type Job, type JobSource } from "./jobs.ts";
+import * as db from "./sweep-state.ts";
 
 const PREFIX = "gpt-sweep/";
 const LEADS_JSON_URL =
@@ -65,16 +66,16 @@ ROLES WANTED: business analyst, product analyst, associate/junior PM, implementa
 
 HARD REJECTS (any one = REJECT, with a short reason):
 1. Link must open ONE specific job posting. Company homepage, careers index, board index, search page, closed / "no longer accepting" / 404 / redirect = reject. Never guess a URL.
-2. Experience: minimum required > 2 years = reject. "Preferred 3+" = reject unless freshers/0-2 yrs welcome. Titles with Senior, Sr, Lead, Head, Manager (of people), Director, VP, Principal, Staff, Mid, II, III, Experienced, or LinkedIn "Mid-Senior level" = reject.
+2. Experience: 4+ years required or preferred = reject. 2-3 years required or preferred is OK (verdict PARK). Titles with Senior, Sr, Lead, Head, Manager (of people), Director, VP, Principal, Staff, Mid, II, III, Experienced, or LinkedIn "Mid-Senior level" = reject.
 3. Remote: must be fully remote AND workable from India, per the JD text (board tags are not proof). Remote only for US/Canada/UK/EU/LATAM/Australia/another country, "must reside in", or on-site/hybrid abroad = reject.
-   Exception: on-site/hybrid in India only if stated pay >= Rs 95,000/month in hand, and never Noida, Mumbai or Nagpur (verdict HIGHPAY).
+   Exception: on-site/hybrid in India only if stated pay >= Rs 1,20,000/month in hand (about Rs 17-18 LPA CTC), and never Noida, Mumbai or Nagpur (verdict HIGHPAY).
 4. No sales, quotas, commission, BDR/SDR, account executive, lead generation. No engineering/coding as a core duty. No trading-desk seats. No gig marketplaces (Mercor, micro1, Toptal-style task work) - he has an exclusivity clause.
 5. Support roles (customer/technical/product/application support, helpdesk, ticket queues) = reject UNLESS stated pay >= Rs 1,50,000/month in hand or USD 30,000/yr (then PARK, flag "Support role - high pay"). Trade support / deal desk is fine.
 6. Shifts ending after ~10pm IST or starting before ~6am IST = reject. Required language other than English/Hindi/Odia = reject.
-7. Pay floor: remote Indian payroll >= Rs 65,000/month in hand (about Rs 9 LPA CTC); foreign employer >= USD 9,000/yr. Pay not stated = allowed, verdict PARK with flag "Pay UNKNOWN - ask band". Stated below floor = reject.
+7. Pay floor: fully remote >= Rs 14.4 LPA fixed (about Rs 1,20,000/month gross); foreign employer >= USD 17,000/yr. Pay not stated = allowed, verdict PARK with flag "Pay UNKNOWN - ask band". Stated below floor = reject. AI-first companies and AI roles rank first.
 8. Culture: "hustle", "work hard play hard", "24/7", "fast-paced", "wear many hats" -> add flag "Culture risk: <phrase>". Three or more such phrases = reject.
 
-VERDICTS for leads: PASS (all rules met, pay stated or clearly above floor), PARK (fits but pay unknown or asks up to 2 yrs), HIGHPAY (India office with stated pay >= Rs 95k/month in hand), CHECK (looks like a fit but you could not read the JD - add flag saying why).
+VERDICTS for leads: PASS (all rules met, pay stated or clearly above floor), PARK (fits but pay unknown or asks up to 2 yrs), HIGHPAY (India office with stated pay >= Rs 1.2L/month in hand), CHECK (looks like a fit but you could not read the JD - add flag saying why).
 
 HOW TO WORK (one slice at a time):
 1. Call getBrief. It tells you which slices to run next and the shared search parameters. Run them in that order. Never run a slice the brief does not list.
@@ -342,6 +343,15 @@ export async function brief(count = 3) {
 export async function check(items: { company?: string; role?: string; url?: string }[]) {
   if (!Array.isArray(items) || !items.length) throw Object.assign(new Error("items is required"), { code: "bad_request" });
   if (items.length > 200) throw Object.assign(new Error("max 200 items per call"), { code: "bad_request" });
+  if (db.sweepDbReady()) {
+    try {
+      const rows = await db.checkJobs("chatgpt", `check-${new Date().toISOString().slice(0, 13)}`, items, false);
+      const results = rows.map(({ company, role, url, seen }) => ({ company, role, url, seen }));
+      return { results, new_count: results.filter((r) => !r.seen).length, seen_count: results.filter((r) => r.seen).length };
+    } catch (e) {
+      console.error("[gpt-sweep] shared store check failed, using fallback:", e);
+    }
+  }
   const ix = await buildSeenIndex();
   const results = items.map((it) => {
     const company = String(it?.company ?? "").trim();
@@ -466,7 +476,7 @@ export async function staged(since?: string, run?: string) {
 const gptProfile = () => (process.env.EMBER_GPT_PROFILE ?? "").trim();
 
 const GPT_PROFILE_HINT =
-  "Use the profile and rules from the earlier pages of this session (0-2 years, fully remote from India or high-pay India office, no sales/support/coding, pay floor Rs 65k/month in hand for remote).";
+  "Use the profile and rules from the earlier pages of this session (0-3 years, fully remote from India or high-pay India office, no sales/support/coding, pay floor Rs 14.4 LPA fixed for remote, Rs 1.2L/month in hand for India office).";
 
 const OWN_SEARCHES = [
   'site:in.indeed.com "remote" "business analyst" 0-2 years',
@@ -494,6 +504,26 @@ const OWN_SEARCHES = [
   'ashbyhq.com "India" remote "operations"',
   'workable.com "remote" India "analyst"',
   '"we are hiring" "product analyst" remote India 2026',
+  'site:wellfound.com "remote" India "operations" analyst',
+  'site:jobs.lever.co "India" "implementation"',
+  'site:boards.greenhouse.io "India" "solutions analyst"',
+  'site:jobs.ashbyhq.com "India" "strategy" associate',
+  'site:apply.workable.com "India" "business analyst"',
+  'site:cutshort.io "remote" "product analyst"',
+  'site:hirist.tech "business analyst" 1-2 years',
+  'site:naukri.com "work from home" "implementation analyst"',
+  'site:in.indeed.com "remote" "customer onboarding" analyst',
+  '"remote" "India" "AI operations" analyst job',
+  '"remote" "India" "prompt" OR "AI training" operations analyst -freelance',
+  '"remote" India "business systems analyst" 0-2 years',
+  '"remote" India "data operations" analyst fintech',
+  '"remote" India "pricing analyst" OR "commercial analyst" job',
+  '"energy trading" OR "commodities" "business analyst" India remote job',
+  '"payments" "operations analyst" remote India job',
+  '"SaaS" "implementation specialist" remote India job',
+  '"product operations" associate remote India job',
+  '"chief of staff" associate remote India 0-2 years',
+  '"founder\'s office" remote India analyst',
 ];
 
 const TITLE_DROP =
@@ -564,7 +594,154 @@ async function loadSliceCache(lastRun: Record<string, string>): Promise<Map<stri
  * Hand out the next batch: walks the least-recently-run slices (2 at a time) until `maxCandidates`
  * new jobs are collected or `maxSlices` were tried. One served record per slice, sharing one run id.
  */
-export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 99, skip: Set<string> = new Set()) {
+export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 99, skip: Set<string> = new Set()): Promise<ServeResult | null> {
+  if (db.sweepDbReady()) {
+    try {
+      return await serveNextShared(maxCandidates, dryRun, maxSlices, skip);
+    } catch (e) {
+      console.error("[gpt-sweep] shared store unavailable, falling back:", e);
+    }
+  }
+  return serveNextLegacy(maxCandidates, dryRun, maxSlices, skip);
+}
+
+type ServeResult = {
+  run: string;
+  at: string;
+  tried: string[];
+  candidates: (ServedRun["candidates"][number] & { slice: string })[];
+  slice_names: string[];
+  debug: string;
+  shared?: boolean;
+  ownQueries?: string[];
+  busy?: string[];
+};
+
+/** Local filters every served job must pass (title, foreign location, stale). */
+function passesLocalFilters(j: Job): boolean {
+  if (!j.url || TITLE_DROP.test(j.title)) return false;
+  if (FOREIGN_LOC.test(j.location ?? "") && !OK_LOC.test(j.location ?? "")) return false;
+  // LinkedIn "remote" outside India means remote within that country.
+  const li = /^https?:\/\/([a-z]+)\.linkedin\.com\/jobs\//i.exec(j.url);
+  if (li && li[1].toLowerCase() !== "in" && !/\bindia\b/i.test(j.location ?? "")) return false;
+  // Jobgether puts the age in the location field; 30+ days is stale.
+  if (/\b30\+\s*days?\s*ago\b/i.test(`${j.location} ${j.posted ?? ""}`)) return false;
+  return true;
+}
+
+/** Own-search queries for ChatGPT: the ones nobody ran in the last 7 days, claimed for this run. */
+async function claimOwnQueries(run: string, dryRun: boolean, want = 12): Promise<string[]> {
+  const pool = [...OWN_SEARCHES];
+  if (dryRun) return pool.slice(0, want);
+  const claims = await db.claimSources("chatgpt", run, pool.map(db.queryKey), 7 * 24 * 60, 24 * 7);
+  const ok = new Set(claims.filter((c) => c.granted).map((c) => c.src));
+  const granted = pool.filter((q) => ok.has(db.queryKey(q)));
+  return granted.slice(0, want);
+}
+
+/**
+ * Shared-store version: slice rotation, seen check and claims all come from the ember-sweep store that
+ * Claude's sweeps also use, so neither side repeats a slice or a job the other already handled.
+ */
+async function serveNextShared(maxCandidates: number, dryRun: boolean, maxSlices: number, skip: Set<string>): Promise<ServeResult | null> {
+  const at = new Date().toISOString();
+  const run = `${at.slice(0, 16).replace(/[-:T]/g, "")}`;
+  const status = await db.sweepStatus(24);
+  const lastDone: Record<string, string> = {};
+  for (const [src, v] of Object.entries(status.slices_last_done)) if (src.startsWith("slice:")) lastDone[src.slice(6)] = v.done;
+  const busyNow = new Set(
+    status.claims.filter((c) => !c.done && new Date(c.expires) > new Date() && c.source.startsWith("slice:")).map((c) => c.source.slice(6)),
+  );
+  const ordered = slices()
+    .map((s) => ({ ...s, last: [s.claude_last_run, lastDone[s.id]].filter(Boolean).sort().pop() ?? "" }))
+    .sort((a, b) => a.last.localeCompare(b.last))
+    .filter((s) => !skip.has(s.id) && !busyNow.has(s.id))
+    .slice(0, maxSlices);
+  // Claim the slices we are about to fetch; anything another run holds or finished in the last 20h is skipped.
+  const want = ordered.slice(0, 12);
+  let fetchList = want;
+  const busy: string[] = [];
+  if (!dryRun) {
+    const claims = await db.claimSources("chatgpt", run, want.map((s) => `slice:${s.id}`));
+    const granted = new Set(claims.filter((c) => c.granted).map((c) => c.src.slice(6)));
+    for (const c of claims) if (!c.granted) busy.push(`${c.src.slice(6)} (${c.holder}${c.done ? ` done ${c.done.slice(0, 16)}` : " running"})`);
+    fetchList = want.filter((s) => granted.has(s.id));
+  }
+  const results = new Map<string, { jobs: Job[]; failed: string[] }>();
+  const t0 = Date.now();
+  const timer = new Promise<"t">((r) => setTimeout(() => r("t"), FAST_MS));
+  await Promise.all(
+    fetchList.map((s) =>
+      Promise.race([
+        fetchSlice(s)
+          .catch((e: unknown) => ({ jobs: [] as Job[], failed: [String(e).slice(0, 160)] }))
+          .then((v) => void results.set(s.id, v)),
+        timer,
+      ]),
+    ),
+  );
+  // One seen-check for every job that passed the local filters (no marking yet).
+  const pool: (Job & { slice: string })[] = [];
+  const localKeys = new Set<string>();
+  for (const s of fetchList) {
+    for (const j of results.get(s.id)?.jobs ?? []) {
+      if (!passesLocalFilters(j)) continue;
+      const k = urlKey(j.url);
+      if (localKeys.has(k)) continue;
+      localKeys.add(k);
+      pool.push({ ...j, slice: s.id });
+    }
+  }
+  const checked = await db.checkJobs("chatgpt", run, pool.map((j) => ({ company: j.company, role: j.title, url: j.url })), false);
+  const fresh = pool.filter((_, i) => !checked[i]?.seen);
+  const candidates: ServeResult["candidates"] = [];
+  const perSlice = new Map<string, number>();
+  for (const s of fetchList) {
+    const mine = fresh
+      .filter((j) => j.slice === s.id)
+      .sort((a, b) => (b.posted ?? "").localeCompare(a.posted ?? ""));
+    for (const j of mine) {
+      if (candidates.length >= maxCandidates) break;
+      candidates.push({
+        n: candidates.length + 1,
+        company: j.company && j.company.toLowerCase() !== "jobgether" ? j.company : companyFromUrl(j.url),
+        role: j.title,
+        url: j.url,
+        location: j.location,
+        posted: j.posted,
+        pay: j.pay,
+        summary: j.summary?.slice(0, 600),
+        slice: s.id,
+      });
+      perSlice.set(s.id, (perSlice.get(s.id) ?? 0) + 1);
+    }
+  }
+  const tried = fetchList.filter((s) => results.has(s.id)).map((s) => s.id);
+  const debug = `shared store ok, claimed ${fetchList.length}/${want.length}, done in time ${tried.join(",") || "none"} after ${Date.now() - t0}ms, pool ${pool.length}, fresh ${fresh.length}`;
+  let ownQueries: string[] = [];
+  if (!dryRun) {
+    // Served jobs count as seen for everyone from now on; slices are marked done (or released if they did not finish).
+    await db.markJobs("chatgpt", run, candidates.map((c) => ({ company: c.company, role: c.role, url: c.url })), "served");
+    await db.putRun("chatgpt", run, candidates.map(({ n, company, role, url, slice }) => ({ n, company, role, url, slice })));
+    await Promise.all(
+      fetchList.map((s) =>
+        results.has(s.id)
+          ? db.doneSource("chatgpt", run, `slice:${s.id}`, perSlice.get(s.id) ?? 0, null, `served to ChatGPT run ${run}`)
+          : db.releaseSource("chatgpt", run, `slice:${s.id}`, "did not finish in time"),
+      ),
+    );
+    ownQueries = await claimOwnQueries(run, dryRun).catch(() => []);
+  } else {
+    ownQueries = OWN_SEARCHES.slice(0, 12);
+  }
+  const names = Object.fromEntries(ordered.map((s) => [s.id, s.name]));
+  const usedSlices = [...perSlice.keys()];
+  const base = { run, at, tried, candidates, slice_names: usedSlices.map((id) => `${id}: ${names[id]}`), debug, shared: true, ownQueries, busy };
+  if (!candidates.length) return dryRun ? base : { ...base, candidates: [] };
+  return base;
+}
+
+async function serveNextLegacy(maxCandidates = 40, dryRun = false, maxSlices = 99, skip: Set<string> = new Set()): Promise<ServeResult | null> {
   const [served, batches] = await Promise.all([loadServed(), loadBatches()]);
   const gptLast: Record<string, string> = {};
   for (const r of [...served, ...batches]) if (!gptLast[r.slice] || r.at > gptLast[r.slice]) gptLast[r.slice] = r.at;
@@ -675,6 +852,93 @@ export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 
 
 export function renderServedPage(
   r: Awaited<ReturnType<typeof serveNext>>,
+  opts: { nextUrl?: string; round?: number; rounds?: number; dry?: boolean; linkBase?: string } = {},
+): string {
+  if (r?.shared) return renderSharedPage(r, opts);
+  return renderLegacyPage(r, opts);
+}
+
+/**
+ * Page for the shared-store mode. ChatGPT reports every keeper and checks every own find through Ember links,
+ * so nothing needs pasting and Claude's sweeps pick the keepers up from the store.
+ */
+function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: number; rounds?: number; dry?: boolean; linkBase?: string }): string {
+  const round = opts.round ?? 1;
+  const rounds = opts.rounds ?? 8;
+  const base = opts.linkBase ?? "https://fire-alt.vercel.app/api/v1/gpt?key=KEY";
+  const [origin, keyQs] = base.split("?");
+  const link = (path: string, params: string) => `${origin}/${path}?${keyQs}&run=${r.run}&${params}`;
+  const keepN = link("keep", "n=NUMBER&v=VERDICT&p=PAY&w=REASON");
+  const seenU = link("seen", "u=POSTING_URL");
+  const keepU = link("keep", "u=POSTING_URL&c=COMPANY&r=ROLE&v=VERDICT&p=PAY&w=REASON");
+  const rules = [
+    "## Shared-work rules (Claude runs the same sweep; you both write to one shared memory in Ember)",
+    "A. Everything below was already checked against every job Claude and you have seen, and is now reserved for you. Do not search for these again.",
+    `B. For EVERY keeper (verdict PASS, PARK, HIGHPAY or CHECK) open its keep link right away. Fill the CAPITAL words, URL-encode spaces as %20 or +. Example for candidate 3:\n   ${keepN.replace("NUMBER", "3").replace("VERDICT", "PASS").replace("PAY", "UNKNOWN").replace("REASON", "remote%20India%2C%200-2%20yrs")}\n   Template: ${keepN}\n   The page answers SAVED or DUPLICATE. Both are fine. Rejects need no link.`,
+    `C. Own-search finds: BEFORE you judge any posting you found yourself, open\n   ${seenU}\n   (POSTING_URL = the full posting link, URL-encoded). If it answers SEEN, skip that job completely: never list it, never judge it. If NEW, judge it; if it is a keeper open\n   ${keepU}`,
+    "D. Never run a search that is not in your list below, except title variations of a listed search. Claude runs the other sources; repeating them wastes both of your work.",
+    'E. If a check or keep link will not open, do not guess. Put that job in a canvas named "Unsaved keepers" (one line: verdict | company | role | link | pay | reason) and tell the user to paste only that canvas to Claude.',
+  ].join("\n");
+  const ownSearch = [
+    "## Phase 2: your own searches (once, after the last round or when a page says \"No new jobs\")",
+    r.ownQueries && r.ownQueries.length
+      ? `These searches are reserved for you this week (nobody else runs them). Posted in the last 14 days only:\n${r.ownQueries.map((q) => `- ${q}`).join("\n")}`
+      : "No searches are free for you this week (Claude or an earlier ChatGPT run did them all). Skip Phase 2.",
+    "For each posting you find: rule C first (seen check), then judge it, then rule B/C keep link if it is a keeper.",
+  ].join("\n");
+  const finish = 'Then tell the user only: "Done. <k> keepers saved to Ember." (plus "Paste Unsaved keepers to Claude" if rule E happened).';
+  const busy = r.busy?.length ? `\nSkipped because Claude or another run has them: ${r.busy.join("; ")}.\n` : "";
+  if (!r.candidates.length) {
+    return [
+      opts.dry ? "DRY RUN (nothing recorded)." : "",
+      `No new jobs from the boards right now: everything was already seen or is being run by Claude. (run ${r.run})`,
+      busy,
+      GPT_PROFILE_HINT,
+      "",
+      rules,
+      "",
+      ownSearch,
+      "",
+      `When Phase 2 is done: ${finish}`,
+    ].join("\n");
+  }
+  const lines: string[] = [];
+  lines.push(`# Job sweep, round ${round} of ${rounds} (run ${r.run})${opts.dry ? " DRY RUN, nothing recorded" : ""}`);
+  lines.push("");
+  lines.push("You are helping Swastik find jobs, sharing the work with Claude. Work through ALL candidates below on your own, without asking the user anything.");
+  lines.push("");
+  const profile = gptProfile();
+  if (profile) lines.push(profile, "");
+  else lines.push(round > 1 ? GPT_PROFILE_HINT : "", "");
+  lines.push(
+    GPT_RULES.split("HOW TO WORK")[0]
+      .replace(/^You are continuing[\s\S]*?delete anything\.\n\n/, "")
+      .replace(profile ? /^WHO HE IS:.*\n\n/m : /^$^/, "")
+      .trim(),
+  );
+  lines.push("", rules, busy);
+  lines.push(`## Candidates (sources: ${r.slice_names.join("; ")})`);
+  for (const c of r.candidates) {
+    lines.push(`${c.n}. ${c.role} | ${c.company || "company: see page"} | ${c.location || "location: see page"} | posted ${c.posted ?? "?"} | pay ${c.pay ?? "?"}`);
+    lines.push(`   ${c.url}`);
+    if (c.summary) lines.push(`   JD notes: ${c.summary.replace(/\s+/g, " ").slice(0, 300)}`);
+  }
+  lines.push("");
+  lines.push("## What to do");
+  lines.push("1. Open each link and read the posting. Judge it with the rules above. Never invent pay, quotes or details. A quick wrong reject loses a real job: read before judging.");
+  lines.push("2. Each keeper: open its keep link (rule B) as soon as you judge it.");
+  if (round < rounds && opts.nextUrl) {
+    lines.push(`3. When this round is done, open the next round without waiting for the user:\n   ${opts.nextUrl}`);
+    lines.push(`4. After round ${rounds}, or when a page says "No new jobs", do Phase 2 below, then stop. ${finish}`);
+  } else {
+    lines.push(`3. This is the last round. Do Phase 2 below, then stop. ${finish}`);
+  }
+  lines.push("", ownSearch);
+  return lines.join("\n");
+}
+
+function renderLegacyPage(
+  r: ServeResult | null,
   opts: { nextUrl?: string; round?: number; rounds?: number } = {},
 ): string {
   const round = opts.round ?? 1;

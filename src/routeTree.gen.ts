@@ -23,10 +23,14 @@ import { Route as ApiV1SearchRouteImport } from './routes/api/v1/search'
 import { Route as ApiV1StatusRouteImport } from './routes/api/v1/status'
 import { Route as ApiV1GptBriefRouteImport } from './routes/api/v1/gpt/brief'
 import { Route as ApiV1GptCheckRouteImport } from './routes/api/v1/gpt/check'
+import { Route as ApiV1GptKeepRouteImport } from './routes/api/v1/gpt/keep'
 import { Route as ApiV1GptNextRouteImport } from './routes/api/v1/gpt/next'
 import { Route as ApiV1GptOpenapiRouteImport } from './routes/api/v1/gpt/openapi'
+import { Route as ApiV1GptSeedRouteImport } from './routes/api/v1/gpt/seed'
+import { Route as ApiV1GptSeenRouteImport } from './routes/api/v1/gpt/seen'
 import { Route as ApiV1GptStageRouteImport } from './routes/api/v1/gpt/stage'
 import { Route as ApiV1GptStagedRouteImport } from './routes/api/v1/gpt/staged'
+import { Route as ApiV1GptStatusRouteImport } from './routes/api/v1/gpt/status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -98,6 +102,11 @@ const ApiV1GptCheckRoute = ApiV1GptCheckRouteImport.update({
   path: '/api/v1/gpt/check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1GptKeepRoute = ApiV1GptKeepRouteImport.update({
+  id: '/api/v1/gpt/keep',
+  path: '/api/v1/gpt/keep',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1GptNextRoute = ApiV1GptNextRouteImport.update({
   id: '/api/v1/gpt/next',
   path: '/api/v1/gpt/next',
@@ -108,6 +117,16 @@ const ApiV1GptOpenapiRoute = ApiV1GptOpenapiRouteImport.update({
   path: '/api/v1/gpt/openapi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1GptSeedRoute = ApiV1GptSeedRouteImport.update({
+  id: '/api/v1/gpt/seed',
+  path: '/api/v1/gpt/seed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1GptSeenRoute = ApiV1GptSeenRouteImport.update({
+  id: '/api/v1/gpt/seen',
+  path: '/api/v1/gpt/seen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1GptStageRoute = ApiV1GptStageRouteImport.update({
   id: '/api/v1/gpt/stage',
   path: '/api/v1/gpt/stage',
@@ -116,6 +135,11 @@ const ApiV1GptStageRoute = ApiV1GptStageRouteImport.update({
 const ApiV1GptStagedRoute = ApiV1GptStagedRouteImport.update({
   id: '/api/v1/gpt/staged',
   path: '/api/v1/gpt/staged',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1GptStatusRoute = ApiV1GptStatusRouteImport.update({
+  id: '/api/v1/gpt/status',
+  path: '/api/v1/gpt/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -134,10 +158,14 @@ export interface FileRoutesByFullPath {
   '/api/v1/status': typeof ApiV1StatusRoute
   '/api/v1/gpt/brief': typeof ApiV1GptBriefRoute
   '/api/v1/gpt/check': typeof ApiV1GptCheckRoute
+  '/api/v1/gpt/keep': typeof ApiV1GptKeepRoute
   '/api/v1/gpt/next': typeof ApiV1GptNextRoute
   '/api/v1/gpt/openapi': typeof ApiV1GptOpenapiRoute
+  '/api/v1/gpt/seed': typeof ApiV1GptSeedRoute
+  '/api/v1/gpt/seen': typeof ApiV1GptSeenRoute
   '/api/v1/gpt/stage': typeof ApiV1GptStageRoute
   '/api/v1/gpt/staged': typeof ApiV1GptStagedRoute
+  '/api/v1/gpt/status': typeof ApiV1GptStatusRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -154,10 +182,14 @@ export interface FileRoutesByTo {
   '/api/v1/status': typeof ApiV1StatusRoute
   '/api/v1/gpt/brief': typeof ApiV1GptBriefRoute
   '/api/v1/gpt/check': typeof ApiV1GptCheckRoute
+  '/api/v1/gpt/keep': typeof ApiV1GptKeepRoute
   '/api/v1/gpt/next': typeof ApiV1GptNextRoute
   '/api/v1/gpt/openapi': typeof ApiV1GptOpenapiRoute
+  '/api/v1/gpt/seed': typeof ApiV1GptSeedRoute
+  '/api/v1/gpt/seen': typeof ApiV1GptSeenRoute
   '/api/v1/gpt/stage': typeof ApiV1GptStageRoute
   '/api/v1/gpt/staged': typeof ApiV1GptStagedRoute
+  '/api/v1/gpt/status': typeof ApiV1GptStatusRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -175,10 +207,14 @@ export interface FileRoutesById {
   '/api/v1/status': typeof ApiV1StatusRoute
   '/api/v1/gpt/brief': typeof ApiV1GptBriefRoute
   '/api/v1/gpt/check': typeof ApiV1GptCheckRoute
+  '/api/v1/gpt/keep': typeof ApiV1GptKeepRoute
   '/api/v1/gpt/next': typeof ApiV1GptNextRoute
   '/api/v1/gpt/openapi': typeof ApiV1GptOpenapiRoute
+  '/api/v1/gpt/seed': typeof ApiV1GptSeedRoute
+  '/api/v1/gpt/seen': typeof ApiV1GptSeenRoute
   '/api/v1/gpt/stage': typeof ApiV1GptStageRoute
   '/api/v1/gpt/staged': typeof ApiV1GptStagedRoute
+  '/api/v1/gpt/status': typeof ApiV1GptStatusRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -197,10 +233,14 @@ export interface FileRouteTypes {
     | '/api/v1/status'
     | '/api/v1/gpt/brief'
     | '/api/v1/gpt/check'
+    | '/api/v1/gpt/keep'
     | '/api/v1/gpt/next'
     | '/api/v1/gpt/openapi'
+    | '/api/v1/gpt/seed'
+    | '/api/v1/gpt/seen'
     | '/api/v1/gpt/stage'
     | '/api/v1/gpt/staged'
+    | '/api/v1/gpt/status'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -217,10 +257,14 @@ export interface FileRouteTypes {
     | '/api/v1/status'
     | '/api/v1/gpt/brief'
     | '/api/v1/gpt/check'
+    | '/api/v1/gpt/keep'
     | '/api/v1/gpt/next'
     | '/api/v1/gpt/openapi'
+    | '/api/v1/gpt/seed'
+    | '/api/v1/gpt/seen'
     | '/api/v1/gpt/stage'
     | '/api/v1/gpt/staged'
+    | '/api/v1/gpt/status'
   id:
     | '__root__'
     | '/'
@@ -237,10 +281,14 @@ export interface FileRouteTypes {
     | '/api/v1/status'
     | '/api/v1/gpt/brief'
     | '/api/v1/gpt/check'
+    | '/api/v1/gpt/keep'
     | '/api/v1/gpt/next'
     | '/api/v1/gpt/openapi'
+    | '/api/v1/gpt/seed'
+    | '/api/v1/gpt/seen'
     | '/api/v1/gpt/stage'
     | '/api/v1/gpt/staged'
+    | '/api/v1/gpt/status'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -258,10 +306,14 @@ export interface RootRouteChildren {
   ApiV1StatusRoute: typeof ApiV1StatusRoute
   ApiV1GptBriefRoute: typeof ApiV1GptBriefRoute
   ApiV1GptCheckRoute: typeof ApiV1GptCheckRoute
+  ApiV1GptKeepRoute: typeof ApiV1GptKeepRoute
   ApiV1GptNextRoute: typeof ApiV1GptNextRoute
   ApiV1GptOpenapiRoute: typeof ApiV1GptOpenapiRoute
+  ApiV1GptSeedRoute: typeof ApiV1GptSeedRoute
+  ApiV1GptSeenRoute: typeof ApiV1GptSeenRoute
   ApiV1GptStageRoute: typeof ApiV1GptStageRoute
   ApiV1GptStagedRoute: typeof ApiV1GptStagedRoute
+  ApiV1GptStatusRoute: typeof ApiV1GptStatusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -364,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1GptCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/gpt/keep': {
+      id: '/api/v1/gpt/keep'
+      path: '/api/v1/gpt/keep'
+      fullPath: '/api/v1/gpt/keep'
+      preLoaderRoute: typeof ApiV1GptKeepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/gpt/next': {
       id: '/api/v1/gpt/next'
       path: '/api/v1/gpt/next'
@@ -378,6 +437,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1GptOpenapiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/gpt/seed': {
+      id: '/api/v1/gpt/seed'
+      path: '/api/v1/gpt/seed'
+      fullPath: '/api/v1/gpt/seed'
+      preLoaderRoute: typeof ApiV1GptSeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/gpt/seen': {
+      id: '/api/v1/gpt/seen'
+      path: '/api/v1/gpt/seen'
+      fullPath: '/api/v1/gpt/seen'
+      preLoaderRoute: typeof ApiV1GptSeenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/gpt/stage': {
       id: '/api/v1/gpt/stage'
       path: '/api/v1/gpt/stage'
@@ -390,6 +463,13 @@ declare module '@tanstack/react-router' {
       path: '/api/v1/gpt/staged'
       fullPath: '/api/v1/gpt/staged'
       preLoaderRoute: typeof ApiV1GptStagedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/gpt/status': {
+      id: '/api/v1/gpt/status'
+      path: '/api/v1/gpt/status'
+      fullPath: '/api/v1/gpt/status'
+      preLoaderRoute: typeof ApiV1GptStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -410,10 +490,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1StatusRoute: ApiV1StatusRoute,
   ApiV1GptBriefRoute: ApiV1GptBriefRoute,
   ApiV1GptCheckRoute: ApiV1GptCheckRoute,
+  ApiV1GptKeepRoute: ApiV1GptKeepRoute,
   ApiV1GptNextRoute: ApiV1GptNextRoute,
   ApiV1GptOpenapiRoute: ApiV1GptOpenapiRoute,
+  ApiV1GptSeedRoute: ApiV1GptSeedRoute,
+  ApiV1GptSeenRoute: ApiV1GptSeenRoute,
   ApiV1GptStageRoute: ApiV1GptStageRoute,
   ApiV1GptStagedRoute: ApiV1GptStagedRoute,
+  ApiV1GptStatusRoute: ApiV1GptStatusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

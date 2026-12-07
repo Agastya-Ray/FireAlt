@@ -37,10 +37,13 @@ export const Route = createFileRoute("/api/v1/gpt/next")({
           next.searchParams.delete("dry");
           const tried = [...skip, ...(served?.tried ?? [])];
           if (tried.length) next.searchParams.set("skip", [...new Set(tried)].join(","));
+          const linkBase = `https://${u.host}/api/v1/gpt?key=${encodeURIComponent(p.get("key") ?? "KEY")}`;
           const page0 = renderServedPage(served, {
             nextUrl: next.toString(),
             round,
             rounds,
+            dry,
+            linkBase,
           });
           const page = dry ? `${page0}\n\nDEBUG (${Date.now() - t0}ms): ${served?.debug ?? ""}` : page0;
           return new Response(page, {

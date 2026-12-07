@@ -1,4 +1,5 @@
 import { scrapeUrl } from "./scrape";
+import * as sweepDb from "./sweep-state";
 import { crawlSite } from "./crawl";
 import { mapSite } from "./map";
 import { searchWeb } from "./search";
@@ -223,6 +224,46 @@ const TOOLS = [
       required: ["company"],
     },
   },
+  {
+    name: "sweep_state",
+    description:
+      "Shared sweep memory for Claude's sweeps AND ChatGPT's one-link sweeps, so neither repeats the other. " +
+      "Sources are 'slice:<id>' (rotation slices, same ids as the sweep config) or free-text searches (pass the query; it is normalised). " +
+      "Actions: status (what each side claimed/finished in the last `hours`, seen totals, ChatGPT keepers waiting); " +
+      "claim (sources[] -> granted/held; ALWAYS claim before running a slice/search and skip any not granted); " +
+      "done (source, found, kept, note: mark finished; release:true to give it back unfinished); " +
+      "check (items[] {company,role,url} -> seen true/false; unseen ones are reserved for you; skip every seen one); " +
+      "mark (items[] + status lead|dead|applied|rejected: record outcomes, e.g. after saving leads to the Leads DB); " +
+      "keepers (ChatGPT keepers with review=new by default: verify each, add good ones to the Leads DB, then review); " +
+      "review (ids[] + review added|rejected, note).",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        action: { type: "string", enum: ["status", "claim", "done", "check", "mark", "keepers", "review"] },
+        agent: { type: "string", description: "Who you are: claude-A, claude-B, claude-manual. Default claude-manual." },
+        run: { type: "string", description: "Run id, e.g. A-2026-12-08T01:07. Same id for every call of one run." },
+        sources: { type: "array", items: { type: "string" }, description: "claim: slice:<id> or search text." },
+        source: { type: "string", description: "done: one source." },
+        found: { type: "number" },
+        kept: { type: "number" },
+        note: { type: "string" },
+        release: { type: "boolean", description: "done: give the claim back unfinished." },
+        ttlMinutes: { type: "number", description: "claim: how long the claim holds if never marked done. Default 45." },
+        windowHours: { type: "number", description: "claim: a source finished within this many hours is not granted again. Default 20." },
+        items: {
+          type: "array",
+          items: { type: "object", properties: { company: { type: "string" }, role: { type: "string" }, url: { type: "string" }, status: { type: "string" } } },
+        },
+        status: { type: "string", description: "mark: lead | dead | applied | rejected." },
+        review: { type: "string", description: "keepers: filter (new|added|rejected|all). review: added|rejected." },
+        ids: { type: "array", items: { type: "number" } },
+        hours: { type: "number" },
+        limit: { type: "number" },
+      },
+      required: ["action"],
+    },
+  },
 ];
 
 function ok(id: JsonRpcId, result: unknown) {
@@ -378,6 +419,8 @@ async function callTool(
         defaultContactsDeps({ llm: storedCandidates(process.env) }),
       );
     }
+    case "sweep_state":
+      return sweepStateTool(args);
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
@@ -485,4 +528,58 @@ export function mcpMetadata() {
     transport: "streamable-http",
     tools: TOOLS.map((t) => t.name),
   };
+}
+
+async function sweepStateTool(args: Record<string, unknown>): Promise<unknown> {
+  if (!sweepDb.sweepDbReady()) throw new Error("shared sweep store not configured on the server");
+  const agent = str(args.agent) || "claude-manual";
+  const run = str(args.run) || `${agent}-${new Date().toISOString().slice(0, 16)}`;
+  const toSource = (s: string) => (/^(slice|q):/.test(s) ? s : sweepDb.queryKey(s));
+  const items = (Array.isArray(args.items) ? args.items : []).map((x) => asObj(x)).map((x) => ({
+    company: str(x.company),
+    role: str(x.role),
+    url: str(x.url),
+    status: str(x.status) || undefined,
+  }));
+  switch (str(args.action)) {
+    case "status": {
+      const st = await sweepDb.sweepStatus(num(args.hours, 48));
+      return { text: sweepDb.renderStatus(st), ...st };
+    }
+    case "claim": {
+      const sources = (Array.isArray(args.sources) ? args.sources : []).map((x) => toSource(str(x))).filter(Boolean).slice(0, 100);
+      const claims = await sweepDb.claimSources(agent, run, sources, num(args.ttlMinutes, 45), num(args.windowHours, 20));
+      return { run, granted: claims.filter((c) => c.granted).map((c) => c.src), skip: claims.filter((c) => !c.granted) };
+    }
+    case "done": {
+      const source = toSource(str(args.source));
+      if (!source) throw new Error("source required");
+      const okDone = bool(args.release)
+        ? await sweepDb.releaseSource(agent, run, source, str(args.note) || undefined)
+        : await sweepDb.doneSource(agent, run, source, num(args.found, 0) ?? 0, num(args.kept) ?? null, str(args.note) || undefined);
+      return { run, source, ok: okDone };
+    }
+    case "check": {
+      if (!items.length || items.length > 300) throw new Error("items: 1-300 jobs");
+      const res = await sweepDb.checkJobs(agent, run, items, true, "checked");
+      return { run, new_count: res.filter((r) => !r.seen).length, seen_count: res.filter((r) => r.seen).length, results: res };
+    }
+    case "mark": {
+      const status = str(args.status);
+      if (!["lead", "dead", "applied", "rejected"].includes(status) && !items.some((i) => i.status)) throw new Error("status: lead|dead|applied|rejected");
+      return { run, rows: await sweepDb.markJobs(agent, run, items, status || "lead") };
+    }
+    case "keepers": {
+      const review = str(args.review) || "new";
+      return { keepers: await sweepDb.listKeepers(review === "all" ? null : review, num(args.limit, 100)) };
+    }
+    case "review": {
+      const ids = (Array.isArray(args.ids) ? args.ids : []).map((x) => Number(x)).filter(Number.isFinite);
+      const review = str(args.review);
+      if (!ids.length || !["added", "rejected", "new"].includes(review)) throw new Error("ids[] and review added|rejected required");
+      return { updated: await sweepDb.reviewKeepers(agent, ids, review as "added" | "rejected" | "new", str(args.note) || undefined) };
+    }
+    default:
+      throw new Error("action: status|claim|done|check|mark|keepers|review");
+  }
 }

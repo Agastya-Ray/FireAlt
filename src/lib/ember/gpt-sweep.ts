@@ -66,16 +66,16 @@ ROLES WANTED: business analyst, product analyst, associate/junior PM, implementa
 
 HARD REJECTS (any one = REJECT, with a short reason):
 1. Link must open ONE specific job posting. Company homepage, careers index, board index, search page, closed / "no longer accepting" / 404 / redirect = reject. Never guess a URL.
-2. Experience: minimum required > 2 years = reject. "Preferred 3+" = reject unless freshers/0-2 yrs welcome. Titles with Senior, Sr, Lead, Head, Manager (of people), Director, VP, Principal, Staff, Mid, II, III, Experienced, or LinkedIn "Mid-Senior level" = reject.
+2. Experience: 4+ years required or preferred = reject. 2-3 years required or preferred is OK (verdict PARK). Titles with Senior, Sr, Lead, Head, Manager (of people), Director, VP, Principal, Staff, Mid, II, III, Experienced, or LinkedIn "Mid-Senior level" = reject.
 3. Remote: must be fully remote AND workable from India, per the JD text (board tags are not proof). Remote only for US/Canada/UK/EU/LATAM/Australia/another country, "must reside in", or on-site/hybrid abroad = reject.
-   Exception: on-site/hybrid in India only if stated pay >= Rs 95,000/month in hand, and never Noida, Mumbai or Nagpur (verdict HIGHPAY).
+   Exception: on-site/hybrid in India only if stated pay >= Rs 1,20,000/month in hand (about Rs 17-18 LPA CTC), and never Noida, Mumbai or Nagpur (verdict HIGHPAY).
 4. No sales, quotas, commission, BDR/SDR, account executive, lead generation. No engineering/coding as a core duty. No trading-desk seats. No gig marketplaces (Mercor, micro1, Toptal-style task work) - he has an exclusivity clause.
 5. Support roles (customer/technical/product/application support, helpdesk, ticket queues) = reject UNLESS stated pay >= Rs 1,50,000/month in hand or USD 30,000/yr (then PARK, flag "Support role - high pay"). Trade support / deal desk is fine.
 6. Shifts ending after ~10pm IST or starting before ~6am IST = reject. Required language other than English/Hindi/Odia = reject.
-7. Pay floor: remote Indian payroll >= Rs 65,000/month in hand (about Rs 9 LPA CTC); foreign employer >= USD 9,000/yr. Pay not stated = allowed, verdict PARK with flag "Pay UNKNOWN - ask band". Stated below floor = reject.
+7. Pay floor: fully remote >= Rs 14.4 LPA fixed (about Rs 1,20,000/month gross); foreign employer >= USD 17,000/yr. Pay not stated = allowed, verdict PARK with flag "Pay UNKNOWN - ask band". Stated below floor = reject. AI-first companies and AI roles rank first.
 8. Culture: "hustle", "work hard play hard", "24/7", "fast-paced", "wear many hats" -> add flag "Culture risk: <phrase>". Three or more such phrases = reject.
 
-VERDICTS for leads: PASS (all rules met, pay stated or clearly above floor), PARK (fits but pay unknown or asks up to 2 yrs), HIGHPAY (India office with stated pay >= Rs 95k/month in hand), CHECK (looks like a fit but you could not read the JD - add flag saying why).
+VERDICTS for leads: PASS (all rules met, pay stated or clearly above floor), PARK (fits but pay unknown or asks up to 2 yrs), HIGHPAY (India office with stated pay >= Rs 1.2L/month in hand), CHECK (looks like a fit but you could not read the JD - add flag saying why).
 
 HOW TO WORK (one slice at a time):
 1. Call getBrief. It tells you which slices to run next and the shared search parameters. Run them in that order. Never run a slice the brief does not list.
@@ -476,7 +476,7 @@ export async function staged(since?: string, run?: string) {
 const gptProfile = () => (process.env.EMBER_GPT_PROFILE ?? "").trim();
 
 const GPT_PROFILE_HINT =
-  "Use the profile and rules from the earlier pages of this session (0-2 years, fully remote from India or high-pay India office, no sales/support/coding, pay floor Rs 65k/month in hand for remote).";
+  "Use the profile and rules from the earlier pages of this session (0-3 years, fully remote from India or high-pay India office, no sales/support/coding, pay floor Rs 14.4 LPA fixed for remote, Rs 1.2L/month in hand for India office).";
 
 const OWN_SEARCHES = [
   'site:in.indeed.com "remote" "business analyst" 0-2 years',

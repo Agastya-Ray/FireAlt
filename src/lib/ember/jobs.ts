@@ -2055,8 +2055,8 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
       const li = await fetchLinkedIn({ type: "linkedin", board: location }, { ...liReq, include: terms.length ? terms : ["analyst"] }, io, liLabel, id);
       return { jobs: li, via: "linkedin" };
     }
-  } catch {
-    /* keyword search below */
+  } catch (e) {
+    tried.push(`linkedin unreadable (${(e instanceof Error ? e.message : String(e)).slice(0, 60)}): re-run later`);
   }
   if (Date.now() > io.deadline - 4_000) return null;
   tried.push("linkedin");
@@ -2064,8 +2064,8 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
     const li = await fetchLinkedIn({ type: "linkedin", board: location }, { ...liReq, include: (terms.length ? terms : [""]).slice(0, 2).map((t) => `${name} ${t}`.trim()) }, io, liLabel);
     const own = li.filter((j) => nameMatches(j.company, name));
     if (own.length) return { jobs: own, via: "linkedin" };
-  } catch {
-    /* nothing left */
+  } catch (e) {
+    tried.push(`linkedin keyword search unreadable (${(e instanceof Error ? e.message : String(e)).slice(0, 60)})`);
   }
   return null;
 }

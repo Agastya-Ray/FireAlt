@@ -26,7 +26,25 @@ export type GptSlice = {
   sources: unknown[];
   notes: string;
   claude_last_run: string | null;
+  /** Title keywords for this slice (replaces SHARED_PARAMS.include). */
+  include?: string[];
+  /** India office roles: no remote filter, India locations only (never Mumbai/Noida/Nagpur). */
+  onsite?: boolean;
+  /** LinkedIn result pages per keyword (10 each, max 6). */
+  pages?: number;
+  /** Posted within this many days (default 14). */
+  recentDays?: number;
 };
+
+/** Fast-moving feeds (LinkedIn searches) may run again after this many hours; everything else after 20h. */
+export const FAST_WINDOW_HOURS = 6;
+export const SLOW_WINDOW_HOURS = 20;
+export function sliceWindowHours(s: { id: string; sources?: unknown[] }): number {
+  const allLinkedIn = (s.sources ?? []).length > 0 && (s.sources ?? []).every((x) => (x as { type?: string })?.type === "linkedin");
+  return allLinkedIn ? FAST_WINDOW_HOURS : SLOW_WINDOW_HOURS;
+}
+const ONSITE_LOCATIONS = ["india", "bengaluru", "bangalore", "hyderabad", "pune", "gurugram", "gurgaon", "chennai", "delhi", "kolkata", "ahmedabad"];
+const ONSITE_EXCLUDE = ["mumbai", "noida", "nagpur"];
 
 type SeenSnapshot = { built: string; ids: string[]; urls: string[]; keys: string[] };
 
@@ -96,7 +114,7 @@ export const SHARED_PARAMS = {
   ],
   exclude: [
     "sales", "business development", "representative", "account executive", "engineer", "engineering", "developer",
-    "designer", "senior", "sr.", "staff", "principal", "lead", "head", "director", "manager", "vp", "intern",
+    "designer", "senior", "sr.", "staff", "principal", "lead", "head", "director", "vp", "vice president", "intern",
   ],
   locations: ["remote", "india", "anywhere", "worldwide", "apac", "asia"],
   excludeLocations: [
@@ -526,8 +544,9 @@ const OWN_SEARCHES = [
   '"founder\'s office" remote India analyst',
 ];
 
+// "manager" is dropped unless it is an associate/junior product manager seat (APM is a target role).
 const TITLE_DROP =
-  /\b(senior|sr\.?|staff|principal|lead|head|director|a?vp|vice president|manager|engineer|engineering|developer|designer|sales|account executive|business development|representative|intern|mid[- ]level|ii|iii|iv|chief|leader|expert|werkstudent|working student|stage de|speaker)\b/i;
+  /\b(senior|sr\.?|staff|principal|lead|head|director|a?vp|vice president|(?<!associate product |associate |junior product |apm )manager|engineer|engineering|developer|designer|sales|account executive|business development|representative|intern|mid[- ]level|ii|iii|iv|chief|leader|expert|werkstudent|working student|stage de|speaker)\b/i;
 
 // Loose (html/url) sources carry no location filter, so drop clearly foreign, non-remote places here.
 const FOREIGN_LOC =
@@ -551,17 +570,19 @@ async function fetchSlice(s: GptSlice): Promise<{ jobs: Job[]; failed: string[] 
   const all = (s.sources ?? []) as JobSource[];
   const strict = all.filter((x) => !isLooseSource(x)).slice(0, 25);
   const loose = all.filter(isLooseSource).slice(0, 25);
-  const include = (s as GptSlice & { include?: string[] }).include ?? SHARED_PARAMS.include;
-  const base = { include, exclude: SHARED_PARAMS.exclude, details: true, limit: 100 };
+  const include = s.include ?? SHARED_PARAMS.include;
+  const base = { include, exclude: SHARED_PARAMS.exclude, details: true, limit: 100, ...(s.pages ? { pages: s.pages } : {}) };
+  const locations = s.onsite ? ONSITE_LOCATIONS : SHARED_PARAMS.locations;
+  const excludeLocations = s.onsite ? [...SHARED_PARAMS.excludeLocations, ...ONSITE_EXCLUDE] : SHARED_PARAMS.excludeLocations;
   const calls: Promise<{ jobs: Job[]; failed: { source: string; error: string }[] }>[] = [];
   if (strict.length)
     calls.push(
       findJobs({
         ...base,
         sources: strict,
-        locations: SHARED_PARAMS.locations,
-        excludeLocations: SHARED_PARAMS.excludeLocations,
-        postedWithinDays: SHARED_PARAMS.postedWithinDays,
+        locations,
+        excludeLocations,
+        postedWithinDays: s.recentDays ?? SHARED_PARAMS.postedWithinDays,
       }).catch((e: unknown) => ({ jobs: [], failed: [{ source: "all", error: String(e) }] })),
     );
   if (loose.length)
@@ -651,32 +672,57 @@ function passesLocalFilters(j: Job): boolean {
 }
 
 // Ember-run LinkedIn finds (role x place) so fresh supply never runs dry: "li:<role>@<place>". Each run claims
-// only what it uses, for 48h. The FIND link makes Ember fetch it server-side and list only unseen jobs.
+// only what it uses, for FIND_WINDOW_HOURS. The FIND link makes Ember fetch it server-side and list only unseen jobs.
 const GEN_ROLES = [
   "operations associate", "product specialist", "implementation analyst", "business analyst", "product analyst",
   "implementation consultant", "solutions analyst", "operations analyst", "strategy analyst", "strategy associate",
   "product operations", "business systems analyst", "CTRM", "revenue operations",
+  // Added 2026-12-08: AI-first and higher-level seats, plus titles that yielded India-office GCC leads.
+  "AI operations", "AI implementation", "AI solutions", "GenAI analyst", "AI product analyst", "deployment strategist",
+  "solutions consultant", "associate product manager", "business operations", "GTM operations", "onboarding specialist",
+  "customer onboarding", "associate consultant", "functional consultant", "trade support", "middle office",
+  "treasury analyst", "FP&A analyst", "pricing analyst", "commercial analyst", "procurement analyst", "supply chain analyst",
+  "settlements analyst", "data operations analyst", "program analyst", "research associate", "chief of staff",
+  "founder's office", "market research analyst", "commodity analyst",
 ];
 const GEN_PLACES = ["India", "Bengaluru", "Pune", "Hyderabad", "Gurugram", "Chennai", "Noida", "Nagpur"];
-export const FIND_POOL: string[] = GEN_PLACES.flatMap((pl) => GEN_ROLES.map((r) => `li:${r}@${pl}`));
+// India-office (non-remote) searches: never Mumbai, Noida or Nagpur offices (user rule).
+const OFFICE_PLACES = ["Bengaluru", "Hyderabad", "Pune", "Gurugram", "Chennai"];
+/** FIND items are claimed for this long; LinkedIn has new postings every day, and seen jobs are hidden anyway. */
+export const FIND_WINDOW_HOURS = 12;
+export const FIND_POOL: string[] = [
+  ...GEN_PLACES.flatMap((pl) => GEN_ROLES.map((r) => `li:${r}@${pl}`)),
+  ...OFFICE_PLACES.flatMap((pl) => GEN_ROLES.map((r) => `lio:${r}@${pl}`)),
+];
 
-/** Runs one FIND item ("li:<role>@<place>") through Ember's LinkedIn source; returns jobs passing local filters. */
+/** Runs one FIND item ("li:<role>@<place>" remote, "lio:<role>@<place>" India office) through Ember's LinkedIn source. */
 export async function runFind(item: string): Promise<Job[]> {
-  const m = /^li:(.+)@(.+)$/.exec(item.trim());
+  const m = /^(lio?):(.+)@(.+)$/.exec(item.trim());
   if (!m) return [];
-  const slice = { id: `find`, name: item, sources: [{ type: "linkedin", board: m[2].trim() }], include: [m[1].trim()] } as unknown as GptSlice;
+  const onsite = m[1] === "lio";
+  const slice = {
+    id: `find`,
+    name: item,
+    sources: [{ type: "linkedin", board: m[3].trim() }],
+    include: [m[2].trim()],
+    pages: 3,
+    ...(onsite ? { onsite: true, recentDays: 7 } : {}),
+  } as unknown as GptSlice;
   const got = await fetchSlice(slice);
   return got.jobs.filter(passesLocalFilters);
 }
 
-/** FIND items for this run: the next ones nobody ran in the last 48h, claimed (only those) for this run. */
+/** FIND items for this run: the next ones nobody ran in the last FIND_WINDOW_HOURS, claimed (only those) for this run. */
 async function claimFinds(run: string, dryRun: boolean, want = 12): Promise<string[]> {
-  if (dryRun) return FIND_POOL.slice(0, want);
+  // Start where the clock points, so runs spread over the whole pool instead of re-asking for its head.
+  const start = Math.floor(Date.now() / 600_000) % FIND_POOL.length;
+  const pool = [...FIND_POOL.slice(start), ...FIND_POOL.slice(0, start)];
+  if (dryRun) return pool.slice(0, want);
   const got: string[] = [];
-  for (let i = 0; i < FIND_POOL.length && got.length < want; ) {
-    const chunk = FIND_POOL.slice(i, i + (want - got.length));
+  for (let i = 0; i < pool.length && got.length < want; ) {
+    const chunk = pool.slice(i, i + (want - got.length));
     i += chunk.length;
-    const claims = await db.claimSources("chatgpt", run, chunk.map((q) => `find:${q}`), 48 * 60, 48);
+    const claims = await db.claimSources("chatgpt", run, chunk.map((q) => `find:${q}`), FIND_WINDOW_HOURS * 60, FIND_WINDOW_HOURS);
     const ok = new Set(claims.filter((c) => c.granted).map((c) => c.src));
     got.push(...chunk.filter((q) => ok.has(`find:${q}`)));
   }
@@ -717,11 +763,19 @@ async function serveNextShared(maxCandidates: number, dryRun: boolean, maxSlices
     .filter((s) => !skip.has(s.id) && !busyNow.has(s.id))
     .slice(0, maxSlices);
   // Claim the slices we are about to fetch; anything another run holds or finished in the last 20h is skipped.
-  const want = ordered.slice(0, 12);
+  // Only ask for slices whose window has passed (LinkedIn feeds 6h, boards 20h), so 12 eligible ones are tried.
+  const nowMs = Date.now();
+  const eligible = ordered.filter((s) => !s.last || nowMs - new Date(s.last).getTime() >= sliceWindowHours(s) * 3_600_000);
+  const want = eligible.slice(0, 12);
   let fetchList = want;
   const busy: string[] = [];
   if (!dryRun) {
-    const claims = await db.claimSources("chatgpt", run, want.map((s) => `slice:${s.id}`));
+    const fast = want.filter((s) => sliceWindowHours(s) === FAST_WINDOW_HOURS);
+    const slow = want.filter((s) => sliceWindowHours(s) !== FAST_WINDOW_HOURS);
+    const claims = [
+      ...(fast.length ? await db.claimSources("chatgpt", run, fast.map((s) => `slice:${s.id}`), 45, FAST_WINDOW_HOURS) : []),
+      ...(slow.length ? await db.claimSources("chatgpt", run, slow.map((s) => `slice:${s.id}`), 45, SLOW_WINDOW_HOURS) : []),
+    ];
     const granted = new Set(claims.filter((c) => c.granted).map((c) => c.src.slice(6)));
     for (const c of claims) if (!c.granted) busy.push(`${c.src.slice(6)} (${c.holder}${c.done ? ` done ${c.done.slice(0, 16)}` : " running"})`);
     fetchList = want.filter((s) => granted.has(s.id));
@@ -948,8 +1002,8 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
   const ownSearch = [
     "## Phase 2: fresh jobs (after the last round, or right away when a page says \"No new jobs\")",
     r.finds && r.finds.length
-      ? `Open each FIND link below in turn (reserved for you for 48h). Ember fetches that search, hides every job Claude or you already saw, and lists only new postings, each with its own SAVE link. Open each posting, judge it, and open the SAVE link of each keeper:\n${r.finds.map((q, i) => `${i + 1}. ${q.replace(/^li:/, "LinkedIn: ").replace("@", " in ")}\n   FIND: ${findLink(q)}`).join("\n")}`
-      : "All Ember searches were run in the last 48h.",
+      ? `Open each FIND link below in turn (reserved for you for 12h). Ember fetches that search, hides every job Claude or you already saw, and lists only new postings, each with its own SAVE link. Open each posting, judge it, and open the SAVE link of each keeper:\n${r.finds.map((q, i) => `${i + 1}. ${q.replace(/^lio:/, "LinkedIn India office: ").replace(/^li:/, "LinkedIn remote: ").replace("@", " in ")}\n   FIND: ${findLink(q)}`).join("\n")}`
+      : "All Ember searches were run in the last 12h.",
     r.ownQueries && r.ownQueries.length
       ? `Then your own web searches (reserved for you, last 14 days only). For keepers you find here use the keep template in rule C; if you cannot open it, use the Unsaved keepers canvas (rule E):\n${r.ownQueries.map((q) => `- ${q}`).join("\n")}`
       : "",

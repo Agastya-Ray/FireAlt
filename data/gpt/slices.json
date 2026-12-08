@@ -1,5 +1,5 @@
 {
- "built": "2026-11-22T16:20:00+05:30",
+ "built": "2026-12-08",
  "slices": [
   {
    "id": "24",
@@ -1458,6 +1458,2146 @@
     "customer success associate",
     "account management associate",
     "partner operations"
+   ]
+  },
+  {
+   "id": "ats-1",
+   "name": "Foreign/AI company boards 1 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "lever",
+     "board": "veeva"
+    },
+    {
+     "type": "greenhouse",
+     "board": "databricks"
+    },
+    {
+     "type": "greenhouse",
+     "board": "samsara"
+    },
+    {
+     "type": "ashby",
+     "board": "cohere"
+    },
+    {
+     "type": "greenhouse",
+     "board": "highradius"
+    },
+    {
+     "type": "greenhouse",
+     "board": "gleanwork"
+    },
+    {
+     "type": "greenhouse",
+     "board": "dropbox"
+    },
+    {
+     "type": "greenhouse",
+     "board": "anthropic"
+    },
+    {
+     "type": "greenhouse",
+     "board": "smartsheet"
+    },
+    {
+     "type": "greenhouse",
+     "board": "alphasense"
+    }
+   ]
+  },
+  {
+   "id": "ats-2",
+   "name": "Foreign/AI company boards 2 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "roblox"
+    },
+    {
+     "type": "ashby",
+     "board": "elevenlabs"
+    },
+    {
+     "type": "greenhouse",
+     "board": "zscaler"
+    },
+    {
+     "type": "greenhouse",
+     "board": "anaplan"
+    },
+    {
+     "type": "greenhouse",
+     "board": "reddit"
+    },
+    {
+     "type": "ashby",
+     "board": "openai"
+    },
+    {
+     "type": "greenhouse",
+     "board": "rubrik"
+    },
+    {
+     "type": "oracle",
+     "url": "https://ebxr.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1"
+    },
+    {
+     "type": "ashby",
+     "board": "mistral.ai"
+    },
+    {
+     "type": "ashby",
+     "board": "uipath"
+    }
+   ]
+  },
+  {
+   "id": "ats-3",
+   "name": "Foreign/AI company boards 3 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "elastic"
+    },
+    {
+     "type": "lever",
+     "board": "coupa"
+    },
+    {
+     "type": "ashby",
+     "board": "harvey"
+    },
+    {
+     "type": "greenhouse",
+     "board": "cresta"
+    },
+    {
+     "type": "greenhouse",
+     "board": "celonis"
+    },
+    {
+     "type": "greenhouse",
+     "board": "okta"
+    },
+    {
+     "type": "greenhouse",
+     "board": "appian"
+    },
+    {
+     "type": "greenhouse",
+     "board": "hackerrank"
+    },
+    {
+     "type": "smartrecruiters",
+     "board": "Wise"
+    },
+    {
+     "type": "smartrecruiters",
+     "board": "grab"
+    }
+   ]
+  },
+  {
+   "id": "ats-4",
+   "name": "Foreign/AI company boards 4 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "pinterest"
+    },
+    {
+     "type": "greenhouse",
+     "board": "hubspotjobs"
+    },
+    {
+     "type": "ashby",
+     "board": "paddle"
+    },
+    {
+     "type": "greenhouse",
+     "board": "bitgo"
+    },
+    {
+     "type": "greenhouse",
+     "board": "zuora"
+    },
+    {
+     "type": "lever",
+     "board": "spotify"
+    },
+    {
+     "type": "greenhouse",
+     "board": "scaleai"
+    },
+    {
+     "type": "lever",
+     "board": "levelai"
+    },
+    {
+     "type": "greenhouse",
+     "board": "dataiku"
+    },
+    {
+     "type": "greenhouse",
+     "board": "airtable"
+    }
+   ]
+  },
+  {
+   "id": "ats-5",
+   "name": "Foreign/AI company boards 5 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "toast"
+    },
+    {
+     "type": "greenhouse",
+     "board": "newrelic"
+    },
+    {
+     "type": "lever",
+     "board": "moonpay"
+    },
+    {
+     "type": "lever",
+     "board": "anchorage"
+    },
+    {
+     "type": "oracle",
+     "url": "https://iaaviz.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/Jobs-at-Icertis"
+    },
+    {
+     "type": "greenhouse",
+     "board": "imc"
+    },
+    {
+     "type": "greenhouse",
+     "board": "agoda"
+    },
+    {
+     "type": "greenhouse",
+     "board": "zyngacareers"
+    },
+    {
+     "type": "ashby",
+     "board": "perplexity"
+    },
+    {
+     "type": "ashby",
+     "board": "sierra"
+    }
+   ]
+  },
+  {
+   "id": "ats-6",
+   "name": "Foreign/AI company boards 6 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "ashby",
+     "board": "decagon"
+    },
+    {
+     "type": "ashby",
+     "board": "writer"
+    },
+    {
+     "type": "greenhouse",
+     "board": "observeai"
+    },
+    {
+     "type": "workday",
+     "board": "uniphore.wd503/Uniphore"
+    },
+    {
+     "type": "greenhouse",
+     "board": "turing"
+    },
+    {
+     "type": "smartrecruiters",
+     "board": "invisibletechnologies"
+    },
+    {
+     "type": "ashby",
+     "board": "mercor"
+    },
+    {
+     "type": "greenhouse",
+     "board": "labelbox"
+    },
+    {
+     "type": "greenhouse",
+     "board": "h2oai"
+    },
+    {
+     "type": "greenhouse",
+     "board": "workato"
+    }
+   ]
+  },
+  {
+   "id": "ats-7",
+   "name": "Foreign/AI company boards 7 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "asana"
+    },
+    {
+     "type": "ashby",
+     "board": "miro"
+    },
+    {
+     "type": "greenhouse",
+     "board": "mongodb"
+    },
+    {
+     "type": "greenhouse",
+     "board": "cloudflare"
+    },
+    {
+     "type": "greenhouse",
+     "board": "figma"
+    },
+    {
+     "type": "greenhouse",
+     "board": "druva"
+    },
+    {
+     "type": "greenhouse",
+     "board": "sumologic"
+    },
+    {
+     "type": "ashby",
+     "board": "confluent"
+    },
+    {
+     "type": "greenhouse",
+     "board": "intercom"
+    },
+    {
+     "type": "greenhouse",
+     "board": "remotecom"
+    }
+   ]
+  },
+  {
+   "id": "ats-8",
+   "name": "Foreign/AI company boards 8 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "tipaltisolutions"
+    },
+    {
+     "type": "greenhouse",
+     "board": "thunes"
+    },
+    {
+     "type": "greenhouse",
+     "board": "chainalysis"
+    },
+    {
+     "type": "lever",
+     "board": "crypto"
+    },
+    {
+     "type": "greenhouse",
+     "board": "fireblocks"
+    },
+    {
+     "type": "greenhouse",
+     "board": "ripple"
+    },
+    {
+     "type": "ashby",
+     "board": "circle"
+    },
+    {
+     "type": "greenhouse",
+     "board": "gemini"
+    },
+    {
+     "type": "greenhouse",
+     "board": "blackline"
+    },
+    {
+     "type": "smartrecruiters",
+     "board": "ServiceNow"
+    }
+   ]
+  },
+  {
+   "id": "ats-9",
+   "name": "Foreign/AI company boards 9 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "smartrecruiters",
+     "board": "Visa"
+    },
+    {
+     "type": "smartrecruiters",
+     "board": "canva"
+    },
+    {
+     "type": "smartrecruiters",
+     "board": "servicetitan"
+    },
+    {
+     "type": "greenhouse",
+     "board": "atlassian"
+    },
+    {
+     "type": "greenhouse",
+     "board": "murex"
+    },
+    {
+     "type": "greenhouse",
+     "board": "clearwater"
+    },
+    {
+     "type": "greenhouse",
+     "board": "enfusion"
+    },
+    {
+     "type": "greenhouse",
+     "board": "dvtrading"
+    },
+    {
+     "type": "greenhouse",
+     "board": "optiver"
+    },
+    {
+     "type": "greenhouse",
+     "board": "jumptrading"
+    }
+   ]
+  },
+  {
+   "id": "ats-10",
+   "name": "Foreign/AI company boards 10 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "nasdaq"
+    },
+    {
+     "type": "greenhouse",
+     "board": "broadridge"
+    },
+    {
+     "type": "workday",
+     "board": "mastercard.wd1/CorporateCareers"
+    },
+    {
+     "type": "greenhouse",
+     "board": "amd"
+    },
+    {
+     "type": "greenhouse",
+     "board": "uber"
+    },
+    {
+     "type": "lever",
+     "board": "linkedin"
+    },
+    {
+     "type": "greenhouse",
+     "board": "discord"
+    },
+    {
+     "type": "greenhouse",
+     "board": "epicgames"
+    },
+    {
+     "type": "greenhouse",
+     "board": "riotgames"
+    },
+    {
+     "type": "greenhouse",
+     "board": "krafton"
+    }
+   ]
+  },
+  {
+   "id": "ats-11",
+   "name": "Foreign/AI company boards 11 (India offices + remote)",
+   "notes": "Added 2026-12-08: validated foreign/AI company boards with India roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "greenhouse",
+     "board": "chargepoint"
+    },
+    {
+     "type": "greenhouse",
+     "board": "apollo"
+    },
+    {
+     "type": "lever",
+     "board": "oliverwyman"
+    },
+    {
+     "type": "greenhouse",
+     "board": "ge"
+    }
+   ]
+  },
+  {
+   "id": "ats-co-1",
+   "name": "Big foreign firms via company lookup (LinkedIn company postings)",
+   "notes": "Added 2026-12-08",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "company",
+     "board": "ThoughtSpot"
+    },
+    {
+     "type": "company",
+     "board": "Marqeta"
+    },
+    {
+     "type": "company",
+     "board": "DocuSign"
+    },
+    {
+     "type": "company",
+     "board": "Guidewire"
+    },
+    {
+     "type": "company",
+     "board": "Addepar"
+    },
+    {
+     "type": "company",
+     "board": "S&P Global"
+    },
+    {
+     "type": "company",
+     "board": "Unity"
+    },
+    {
+     "type": "company",
+     "board": "Honeywell"
+    },
+    {
+     "type": "company",
+     "board": "Goldman Sachs"
+    },
+    {
+     "type": "company",
+     "board": "Schneider Electric"
+    }
+   ]
+  },
+  {
+   "id": "lin-india-1",
+   "name": "LinkedIn India office (India, last 3 days): implementation consultant / implementation analyst / onboarding specialist",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "implementation consultant",
+    "implementation analyst",
+    "onboarding specialist"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-2",
+   "name": "LinkedIn India office (India, last 3 days): solutions consultant / solutions analyst / presales consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "solutions consultant",
+    "solutions analyst",
+    "presales consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-3",
+   "name": "LinkedIn India office (India, last 3 days): revenue operations / business operations analyst / GTM operations",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "revenue operations",
+    "business operations analyst",
+    "GTM operations"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-4",
+   "name": "LinkedIn India office (India, last 3 days): product operations / product analyst / associate product manager",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "product operations",
+    "product analyst",
+    "associate product manager"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-5",
+   "name": "LinkedIn India office (India, last 3 days): treasury analyst / FP&A analyst / financial analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "treasury analyst",
+    "FP&A analyst",
+    "financial analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-6",
+   "name": "LinkedIn India office (India, last 3 days): trade support / middle office / settlements analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "trade support",
+    "middle office",
+    "settlements analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-7",
+   "name": "LinkedIn India office (India, last 3 days): pricing analyst / commercial analyst / contract analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "pricing analyst",
+    "commercial analyst",
+    "contract analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-8",
+   "name": "LinkedIn India office (India, last 3 days): program analyst / project coordinator / PMO analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "program analyst",
+    "project coordinator",
+    "PMO analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-9",
+   "name": "LinkedIn India office (India, last 3 days): research analyst / market research analyst / research associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "research analyst",
+    "market research analyst",
+    "research associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-10",
+   "name": "LinkedIn India office (India, last 3 days): strategy analyst / strategy associate / chief of staff",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "strategy analyst",
+    "strategy associate",
+    "chief of staff"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-11",
+   "name": "LinkedIn India office (India, last 3 days): AI operations / AI implementation / GenAI analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "AI operations",
+    "AI implementation",
+    "GenAI analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-12",
+   "name": "LinkedIn India office (India, last 3 days): business analyst / business systems analyst / functional consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "business analyst",
+    "business systems analyst",
+    "functional consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-13",
+   "name": "LinkedIn India office (India, last 3 days): procurement analyst / supply chain analyst / commodity analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "procurement analyst",
+    "supply chain analyst",
+    "commodity analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-14",
+   "name": "LinkedIn India office (India, last 3 days): data operations analyst / operations analyst / operations associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "data operations analyst",
+    "operations analyst",
+    "operations associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-15",
+   "name": "LinkedIn India office (India, last 3 days): associate consultant / consulting analyst / advisory analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "associate consultant",
+    "consulting analyst",
+    "advisory analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-india-16",
+   "name": "LinkedIn India office (India, last 3 days): CTRM / ETRM / energy trading analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "CTRM",
+    "ETRM",
+    "energy trading analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-1",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): implementation consultant / implementation analyst / onboarding specialist",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "implementation consultant",
+    "implementation analyst",
+    "onboarding specialist"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-2",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): solutions consultant / solutions analyst / presales consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "solutions consultant",
+    "solutions analyst",
+    "presales consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-3",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): revenue operations / business operations analyst / GTM operations",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "revenue operations",
+    "business operations analyst",
+    "GTM operations"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-4",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): product operations / product analyst / associate product manager",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "product operations",
+    "product analyst",
+    "associate product manager"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-5",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): treasury analyst / FP&A analyst / financial analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "treasury analyst",
+    "FP&A analyst",
+    "financial analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-6",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): trade support / middle office / settlements analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "trade support",
+    "middle office",
+    "settlements analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-7",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): pricing analyst / commercial analyst / contract analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "pricing analyst",
+    "commercial analyst",
+    "contract analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-8",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): program analyst / project coordinator / PMO analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "program analyst",
+    "project coordinator",
+    "PMO analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-9",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): research analyst / market research analyst / research associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "research analyst",
+    "market research analyst",
+    "research associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-10",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): strategy analyst / strategy associate / chief of staff",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "strategy analyst",
+    "strategy associate",
+    "chief of staff"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-11",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): AI operations / AI implementation / GenAI analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "AI operations",
+    "AI implementation",
+    "GenAI analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-12",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): business analyst / business systems analyst / functional consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "business analyst",
+    "business systems analyst",
+    "functional consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-13",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): procurement analyst / supply chain analyst / commodity analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "procurement analyst",
+    "supply chain analyst",
+    "commodity analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-14",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): data operations analyst / operations analyst / operations associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "data operations analyst",
+    "operations analyst",
+    "operations associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-15",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): associate consultant / consulting analyst / advisory analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "associate consultant",
+    "consulting analyst",
+    "advisory analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-bengaluru-16",
+   "name": "LinkedIn India office (Bengaluru, last 3 days): CTRM / ETRM / energy trading analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Bengaluru"
+    }
+   ],
+   "include": [
+    "CTRM",
+    "ETRM",
+    "energy trading analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-1",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): implementation consultant / implementation analyst / onboarding specialist",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "implementation consultant",
+    "implementation analyst",
+    "onboarding specialist"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-2",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): solutions consultant / solutions analyst / presales consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "solutions consultant",
+    "solutions analyst",
+    "presales consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-3",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): revenue operations / business operations analyst / GTM operations",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "revenue operations",
+    "business operations analyst",
+    "GTM operations"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-4",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): product operations / product analyst / associate product manager",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "product operations",
+    "product analyst",
+    "associate product manager"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-5",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): treasury analyst / FP&A analyst / financial analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "treasury analyst",
+    "FP&A analyst",
+    "financial analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-6",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): trade support / middle office / settlements analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "trade support",
+    "middle office",
+    "settlements analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-7",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): pricing analyst / commercial analyst / contract analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "pricing analyst",
+    "commercial analyst",
+    "contract analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-8",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): program analyst / project coordinator / PMO analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "program analyst",
+    "project coordinator",
+    "PMO analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-9",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): research analyst / market research analyst / research associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "research analyst",
+    "market research analyst",
+    "research associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-10",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): strategy analyst / strategy associate / chief of staff",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "strategy analyst",
+    "strategy associate",
+    "chief of staff"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-11",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): AI operations / AI implementation / GenAI analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "AI operations",
+    "AI implementation",
+    "GenAI analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-12",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): business analyst / business systems analyst / functional consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "business analyst",
+    "business systems analyst",
+    "functional consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-13",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): procurement analyst / supply chain analyst / commodity analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "procurement analyst",
+    "supply chain analyst",
+    "commodity analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-14",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): data operations analyst / operations analyst / operations associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "data operations analyst",
+    "operations analyst",
+    "operations associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-15",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): associate consultant / consulting analyst / advisory analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "associate consultant",
+    "consulting analyst",
+    "advisory analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-hyderabad-16",
+   "name": "LinkedIn India office (Hyderabad, last 3 days): CTRM / ETRM / energy trading analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Hyderabad"
+    }
+   ],
+   "include": [
+    "CTRM",
+    "ETRM",
+    "energy trading analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-1",
+   "name": "LinkedIn India office (Pune, last 3 days): implementation consultant / implementation analyst / onboarding specialist",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "implementation consultant",
+    "implementation analyst",
+    "onboarding specialist"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-2",
+   "name": "LinkedIn India office (Pune, last 3 days): solutions consultant / solutions analyst / presales consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "solutions consultant",
+    "solutions analyst",
+    "presales consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-3",
+   "name": "LinkedIn India office (Pune, last 3 days): revenue operations / business operations analyst / GTM operations",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "revenue operations",
+    "business operations analyst",
+    "GTM operations"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-4",
+   "name": "LinkedIn India office (Pune, last 3 days): product operations / product analyst / associate product manager",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "product operations",
+    "product analyst",
+    "associate product manager"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-5",
+   "name": "LinkedIn India office (Pune, last 3 days): treasury analyst / FP&A analyst / financial analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "treasury analyst",
+    "FP&A analyst",
+    "financial analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-6",
+   "name": "LinkedIn India office (Pune, last 3 days): trade support / middle office / settlements analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "trade support",
+    "middle office",
+    "settlements analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-7",
+   "name": "LinkedIn India office (Pune, last 3 days): pricing analyst / commercial analyst / contract analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "pricing analyst",
+    "commercial analyst",
+    "contract analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-8",
+   "name": "LinkedIn India office (Pune, last 3 days): program analyst / project coordinator / PMO analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "program analyst",
+    "project coordinator",
+    "PMO analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-9",
+   "name": "LinkedIn India office (Pune, last 3 days): research analyst / market research analyst / research associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "research analyst",
+    "market research analyst",
+    "research associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-10",
+   "name": "LinkedIn India office (Pune, last 3 days): strategy analyst / strategy associate / chief of staff",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "strategy analyst",
+    "strategy associate",
+    "chief of staff"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-11",
+   "name": "LinkedIn India office (Pune, last 3 days): AI operations / AI implementation / GenAI analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "AI operations",
+    "AI implementation",
+    "GenAI analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-12",
+   "name": "LinkedIn India office (Pune, last 3 days): business analyst / business systems analyst / functional consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "business analyst",
+    "business systems analyst",
+    "functional consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-13",
+   "name": "LinkedIn India office (Pune, last 3 days): procurement analyst / supply chain analyst / commodity analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "procurement analyst",
+    "supply chain analyst",
+    "commodity analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-14",
+   "name": "LinkedIn India office (Pune, last 3 days): data operations analyst / operations analyst / operations associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "data operations analyst",
+    "operations analyst",
+    "operations associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-15",
+   "name": "LinkedIn India office (Pune, last 3 days): associate consultant / consulting analyst / advisory analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "associate consultant",
+    "consulting analyst",
+    "advisory analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-pune-16",
+   "name": "LinkedIn India office (Pune, last 3 days): CTRM / ETRM / energy trading analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Pune"
+    }
+   ],
+   "include": [
+    "CTRM",
+    "ETRM",
+    "energy trading analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-1",
+   "name": "LinkedIn India office (Gurugram, last 3 days): implementation consultant / implementation analyst / onboarding specialist",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "implementation consultant",
+    "implementation analyst",
+    "onboarding specialist"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-2",
+   "name": "LinkedIn India office (Gurugram, last 3 days): solutions consultant / solutions analyst / presales consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "solutions consultant",
+    "solutions analyst",
+    "presales consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-3",
+   "name": "LinkedIn India office (Gurugram, last 3 days): revenue operations / business operations analyst / GTM operations",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "revenue operations",
+    "business operations analyst",
+    "GTM operations"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-4",
+   "name": "LinkedIn India office (Gurugram, last 3 days): product operations / product analyst / associate product manager",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "product operations",
+    "product analyst",
+    "associate product manager"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-5",
+   "name": "LinkedIn India office (Gurugram, last 3 days): treasury analyst / FP&A analyst / financial analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "treasury analyst",
+    "FP&A analyst",
+    "financial analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-6",
+   "name": "LinkedIn India office (Gurugram, last 3 days): trade support / middle office / settlements analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "trade support",
+    "middle office",
+    "settlements analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-7",
+   "name": "LinkedIn India office (Gurugram, last 3 days): pricing analyst / commercial analyst / contract analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "pricing analyst",
+    "commercial analyst",
+    "contract analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-8",
+   "name": "LinkedIn India office (Gurugram, last 3 days): program analyst / project coordinator / PMO analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "program analyst",
+    "project coordinator",
+    "PMO analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-9",
+   "name": "LinkedIn India office (Gurugram, last 3 days): research analyst / market research analyst / research associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "research analyst",
+    "market research analyst",
+    "research associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-10",
+   "name": "LinkedIn India office (Gurugram, last 3 days): strategy analyst / strategy associate / chief of staff",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "strategy analyst",
+    "strategy associate",
+    "chief of staff"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-11",
+   "name": "LinkedIn India office (Gurugram, last 3 days): AI operations / AI implementation / GenAI analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "AI operations",
+    "AI implementation",
+    "GenAI analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-12",
+   "name": "LinkedIn India office (Gurugram, last 3 days): business analyst / business systems analyst / functional consultant",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "business analyst",
+    "business systems analyst",
+    "functional consultant"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-13",
+   "name": "LinkedIn India office (Gurugram, last 3 days): procurement analyst / supply chain analyst / commodity analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "procurement analyst",
+    "supply chain analyst",
+    "commodity analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-14",
+   "name": "LinkedIn India office (Gurugram, last 3 days): data operations analyst / operations analyst / operations associate",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "data operations analyst",
+    "operations analyst",
+    "operations associate"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-15",
+   "name": "LinkedIn India office (Gurugram, last 3 days): associate consultant / consulting analyst / advisory analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "associate consultant",
+    "consulting analyst",
+    "advisory analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "lin-gurugram-16",
+   "name": "LinkedIn India office (Gurugram, last 3 days): CTRM / ETRM / energy trading analyst",
+   "notes": "Added 2026-12-08: India-office roles (HIGHPAY rule), never Mumbai/Noida/Nagpur",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "Gurugram"
+    }
+   ],
+   "include": [
+    "CTRM",
+    "ETRM",
+    "energy trading analyst"
+   ],
+   "onsite": true,
+   "recentDays": 3
+  },
+  {
+   "id": "li-ai-1",
+   "name": "LinkedIn remote India: AI operations / AI implementation / AI solutions",
+   "notes": "Added 2026-12-08: AI-first roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "AI operations",
+    "AI implementation",
+    "AI solutions"
+   ]
+  },
+  {
+   "id": "li-ai-2",
+   "name": "LinkedIn remote India: GenAI analyst / AI product analyst / deployment strategist",
+   "notes": "Added 2026-12-08: AI-first roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "GenAI analyst",
+    "AI product analyst",
+    "deployment strategist"
+   ]
+  },
+  {
+   "id": "li-ai-3",
+   "name": "LinkedIn remote India: AI consultant / AI program / machine learning operations",
+   "notes": "Added 2026-12-08: AI-first roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "AI consultant",
+    "AI program",
+    "machine learning operations"
+   ]
+  },
+  {
+   "id": "li-ai-4",
+   "name": "LinkedIn remote India: solutions consultant / associate product manager / business operations",
+   "notes": "Added 2026-12-08: AI-first roles",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "linkedin",
+     "board": "India"
+    }
+   ],
+   "include": [
+    "solutions consultant",
+    "associate product manager",
+    "business operations"
    ]
   }
  ]

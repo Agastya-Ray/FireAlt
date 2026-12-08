@@ -14,7 +14,7 @@
  */
 import { dedupKey } from "./sweep.ts";
 
-const TIMEOUT_MS = 6_000;
+const TIMEOUT_MS = 10_000;
 
 export function sweepDbReady(env: Record<string, string | undefined> = process.env): boolean {
   return Boolean(env.SWEEP_DB_URL && env.SWEEP_DB_ANON && env.SWEEP_DB_SECRET);

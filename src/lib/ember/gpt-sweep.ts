@@ -598,14 +598,30 @@ async function loadSliceCache(lastRun: Record<string, string>): Promise<Map<stri
  * new jobs are collected or `maxSlices` were tried. One served record per slice, sharing one run id.
  */
 export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 99, skip: Set<string> = new Set()): Promise<ServeResult | null> {
-  if (db.sweepDbReady()) {
+  if (!db.sweepDbReady()) return serveNextLegacy(maxCandidates, dryRun, maxSlices, skip);
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
       return await serveNextShared(maxCandidates, dryRun, maxSlices, skip);
     } catch (e) {
-      console.error("[gpt-sweep] shared store unavailable, falling back:", e);
+      console.error(`[gpt-sweep] shared store attempt ${attempt + 1} failed:`, e);
     }
   }
-  return serveNextLegacy(maxCandidates, dryRun, maxSlices, skip);
+  // Store slow or down: still serve jobs in the shared page format, so every job keeps its own SAVE link
+  // (the links carry url/company/role, so they work without the run record).
+  const legacy = await serveNextLegacy(maxCandidates, dryRun, maxSlices, skip);
+  const run = legacy?.run ?? new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+  return {
+    run,
+    at: legacy?.at ?? new Date().toISOString(),
+    tried: legacy?.tried ?? [],
+    candidates: (legacy?.candidates ?? []) as ServeResult["candidates"],
+    slice_names: legacy?.slice_names ?? [],
+    debug: `shared store failed twice, served from fallback. ${legacy?.debug ?? ""}`,
+    shared: true,
+    ownQueries: OWN_SEARCHES.slice(0, 6),
+    finds: await claimFinds(run, dryRun).catch(() => FIND_POOL.slice(0, 12)),
+    busy: [],
+  };
 }
 
 type ServeResult = {
@@ -917,7 +933,9 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
   const link = (path: string, params: string) => `${origin}/${path}?${keyQs}&run=${r.run}&${params}`;
   const seenU = link("seen", "u=POSTING_URL");
   const keepU = link("keep", "u=POSTING_URL&c=COMPANY&r=ROLE&v=VERDICT&p=PAY&w=REASON");
-  const saveLink = (n: number) => link("keep", `n=${n}&v=CHECK`);
+  const enc = encodeURIComponent;
+  const saveLink = (c: { n: number; url: string; company?: string; role?: string }) =>
+    link("keep", `n=${c.n}&u=${enc(c.url)}&c=${enc(c.company || "see page")}&r=${enc(c.role || "see page")}&v=CHECK`);
   const findLink = (q: string) => link("find", `q=${encodeURIComponent(q)}`);
   const rules = [
     "## Shared-work rules (Claude runs the same sweep; you both write to one shared memory in Ember)",
@@ -974,7 +992,7 @@ function renderSharedPage(r: ServeResult, opts: { nextUrl?: string; round?: numb
   for (const c of r.candidates) {
     lines.push(`${c.n}. ${c.role} | ${c.company || "company: see page"} | ${c.location || "location: see page"} | posted ${c.posted ?? "?"} | pay ${c.pay ?? "?"}`);
     lines.push(`   ${c.url}`);
-    lines.push(`   SAVE: ${saveLink(c.n)}`);
+    lines.push(`   SAVE: ${saveLink(c)}`);
     if (c.summary) lines.push(`   JD notes: ${c.summary.replace(/\s+/g, " ").slice(0, 300)}`);
   }
   lines.push("");

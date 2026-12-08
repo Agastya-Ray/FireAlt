@@ -50,7 +50,7 @@ export async function findPage(p: URLSearchParams, linkBase: string): Promise<st
   const [origin, keyQs] = linkBase.split("?");
   const lines = [`${fresh.length} new posting(s) for ${q} (${jobs.length - fresh.length} already seen, hidden). Open each, read it, judge it with the rules (India-open, pay floor, not 4+ yrs). For each keeper open its SAVE link:`];
   fresh.forEach((j, i) => {
-    lines.push(`${i + 1}. ${j.title} | ${j.company ?? "?"} | ${j.location ?? "?"} | posted ${j.posted ?? "?"}`, `   ${j.url}`, `   SAVE: ${origin}/keep?${keyQs}&run=${sub}&n=${i + 1}&v=CHECK`);
+    lines.push(`${i + 1}. ${j.title} | ${j.company ?? "?"} | ${j.location ?? "?"} | posted ${j.posted ?? "?"}`, `   ${j.url}`, `   SAVE: ${origin}/keep?${keyQs}&run=${sub}&n=${i + 1}&u=${encodeURIComponent(j.url)}&c=${encodeURIComponent(j.company || "see page")}&r=${encodeURIComponent(j.title)}&v=CHECK`);
   });
   lines.push("Then go on with the next FIND link.");
   return lines.join("\n");
@@ -67,11 +67,13 @@ export async function keepPage(p: URLSearchParams): Promise<string> {
   let url = clip(p.get("u"), 600);
   const n = Number.parseInt(p.get("n") ?? "", 10);
   if (Number.isFinite(n)) {
-    const cand = (await db.getRun(run)).find((x) => x.n === n);
-    if (!cand) return `ERROR: run ${run} has no candidate ${n}. Use u=<posting url>&c=<company>&r=<role> instead.`;
-    company = company || cand.company;
-    role = role || cand.role;
-    url = url || cand.url;
+    const cand = url ? undefined : (await db.getRun(run)).find((x) => x.n === n);
+    if (!cand && !url) return `ERROR: run ${run} has no candidate ${n}. Use u=<posting url>&c=<company>&r=<role> instead.`;
+    if (cand) {
+      company = company || cand.company;
+      role = role || cand.role;
+      url = url || cand.url;
+    }
   }
   if (!/^https?:\/\//i.test(url)) return "ERROR: need n=<candidate number> or u=<full posting url>.";
   if (!company || !role) return "ERROR: own-search keepers need c=<company> and r=<role>.";

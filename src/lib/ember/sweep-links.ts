@@ -37,7 +37,7 @@ export async function seenPage(p: URLSearchParams): Promise<string> {
 export async function findPage(p: URLSearchParams, linkBase: string): Promise<string> {
   if (!db.sweepDbReady()) return "ERROR: shared store not configured.";
   const q = clip(p.get("q"), 200);
-  if (!/^li:.+@.+$/.test(q)) return "ERROR: q must look like li:<role>@<place>.";
+  if (!/^lio?:.+@.+$/.test(q)) return "ERROR: q must look like li:<role>@<place> or lio:<role>@<place>.";
   const run = runId(p);
   const sub = `${run}-f${Math.abs([...q].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)).toString(36)}`;
   const jobs = (await runFind(q)).slice(0, 40);

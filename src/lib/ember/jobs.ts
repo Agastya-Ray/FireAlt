@@ -57,6 +57,8 @@ export type JobsRequest = {
   offset?: number;
   /** Also return `summary`: the job-description lines about remote/location/experience/pay (from the board API, no page scrape). */
   details?: boolean;
+  /** linkedin only: result pages to read per keyword (10 jobs each). Default 2, max 6. */
+  pages?: number;
 };
 
 export type RemoteMode = "Remote" | "Hybrid" | "Onsite" | "Unknown";
@@ -1395,7 +1397,8 @@ async function fetchLinkedIn(src: JobSource, req: JobsRequest, io: Io, label: st
   let lastErr: unknown = null;
   let directBlocked = false;
   for (const term of terms) {
-    for (let page = 0; page < LINKEDIN_PAGES; page++) {
+    const pages = Math.min(Math.max(Math.round(req.pages ?? LINKEDIN_PAGES), 1), 6);
+    for (let page = 0; page < pages; page++) {
       const q = new URLSearchParams({ keywords: term, location, start: String(page * LINKEDIN_PAGE) });
       if (remote) q.set("f_WT", "2");
       if (companyId) q.set("f_C", companyId);

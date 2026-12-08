@@ -181,6 +181,7 @@ const TOOLS = [
         excludeLocations: { type: "array", items: { type: "string" }, description: "Drop if location mentions any (e.g. 'united states', 'canada', 'emea'), unless it also mentions a non-remote term from locations (e.g. 'india')." },
         remoteOnly: { type: "boolean" },
         postedWithinDays: { type: "number" },
+        pages: { type: "number", description: "linkedin only: result pages per keyword (10 jobs each). Default 2, max 6." },
         details: {
           type: "boolean",
           description:

@@ -800,6 +800,31 @@ test("linkedin: blocked direct fetch falls back to the reader; remote + recency 
   assert.ok(r.jobs.every((j) => j.remote === "Remote"));
 });
 
+test("linkedin: pages sets how deep each keyword is read (default 2, max 6)", async () => {
+  const card = (id: number) =>
+    `<li><div class="base-card"><a class="base-card__full-link" href="https://in.linkedin.com/jobs/view/ops-analyst-at-acme-${id}"><span class="sr-only">Ops Analyst</span></a><h3 class="base-search-card__title">Ops Analyst ${id}</h3><h4 class="base-search-card__subtitle">Acme</h4><span class="job-search-card__location">Pune, Maharashtra, India</span></div></li>`;
+  const run = async (pages?: number) => {
+    const urls: string[] = [];
+    const r = await findJobs(
+      { sources: [{ type: "linkedin" }], include: ["ops analyst"], ...(pages ? { pages } : {}) },
+      {
+        now: () => NOW,
+        fetchText: async (u) => {
+          urls.push(u);
+          const start = Number(new URL(u).searchParams.get("start"));
+          return card(4400000000 + start);
+        },
+      },
+    );
+    return { urls, r };
+  };
+  assert.equal((await run()).urls.length, 2);
+  const deep = await run(4);
+  assert.equal(deep.urls.length, 4);
+  assert.equal(deep.r.counts.fetched, 4);
+  assert.equal((await run(50)).urls.length, 6);
+});
+
 test("linkedin needs keywords", async () => {
   const r = await findJobs({ sources: [{ type: "linkedin" }] }, { now: () => NOW, fetchText: async () => "" });
   assert.match(r.failed[0]!.error, /needs `include` keywords/);

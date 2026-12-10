@@ -130,3 +130,19 @@ test("readJob: LinkedIn all routes walled -> employer copy from slug", async () 
   });
   assert.equal(r?.via, "employer-copy");
 });
+
+test("cleanLinkedInReader starts at the job heading and drops sign-in forms", () => {
+  const md = "Title: BA at X\nMarkdown Content:\nSkip to main contentLinkedIn\nClear text Clear text\n# Business Analyst\n#### X Dubai\n Email or phone\n Password\nShow\nor\nContinue with Google Continue with Google\nWe need a BA.\n Show more  Show less\nReferrals increase your chances of interviewing at X by 2x";
+  assert.equal(cleanLinkedInReader(md), "# Business Analyst\n#### X Dubai\nWe need a BA.");
+});
+
+test("readJob: LinkedIn login page from the reader counts as walled", async () => {
+  const tried: string[] = [];
+  const r = await readJob("https://ae.linkedin.com/jobs/view/business-analyst-at-emirates-islamic-4491581359", {
+    fetchText: async () => { throw new Error("429"); },
+    noWait: true,
+    fetchReader: async () => `Title: Log In or Sign Up\nMarkdown Content:\n# Welcome to your professional community\n${"Explore top LinkedIn content. ".repeat(80)}`,
+  }, {}, tried);
+  assert.equal(r, null);
+  assert.ok(tried.includes("reader (walled)"));
+});

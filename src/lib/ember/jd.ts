@@ -26,6 +26,8 @@ export type JdDeps = {
   fetchText: (url: string) => Promise<string>;
   fetchReader: (url: string) => Promise<string>;
   /** Find a company's open jobs (jobs.ts company chain). Returns title/url/summary per job. */
+  /** Tests: skip the 429 back-off wait. */
+  noWait?: boolean;
   companyJobs?: (company: string, keywords: string[]) => Promise<Array<{ title: string; url: string; location: string; summary?: string }>>;
 };
 
@@ -123,9 +125,14 @@ export function parseLinkedInJob(html: string): Omit<JdResult, "url" | "via" | "
 /** Reader (Jina) markdown of a LinkedIn job page: drop sign-in chrome, keep from the description on. */
 export function cleanLinkedInReader(md: string): string {
   const body = md.includes("Markdown Content:") ? md.slice(md.indexOf("Markdown Content:") + 17) : md;
-  const lines = body
+  // The job starts at its "# <title>" heading; everything above is LinkedIn's search bar and sign-in forms.
+  const h1 = body.search(/^# (?!Welcome to your professional community)\S/m);
+  const lines = (h1 >= 0 ? body.slice(h1) : body)
     .split("\n")
-    .filter((l) => !/sign in|join now|linkedin\.com\/(login|signup|uas)|report this job|use ai to assess|see who .* has hired|get ai-powered advice/i.test(l))
+    .filter(
+      (l) =>
+        !/sign in|join now|join to (apply|save)|linkedin\.com\/(login|signup|uas)|report this job|use ai to assess|see who .* has hired|get ai-powered advice|am i a good fit|tailor my resume|continue with google|^\s*(email or phone|password|show|or|apply|save|clear text( clear text)?|show more\s+show less)\s*$|^!image \d+\s*$|referrals increase your chances|get notified (about|when)|^\s*set alert\s*$/i.test(l),
+    )
     .map((l) => l.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/!\[[^\]]*\]/g, "").trimEnd());
   let text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   const cut = text.search(/\n#+\s*(Similar jobs|People also viewed|Similar Searches|Explore collaborative articles)/i);
@@ -140,7 +147,16 @@ async function readLinkedIn(url: string, id: string, deps: JdDeps, tried: string
   ];
   for (const [via, u] of attempts) {
     try {
-      const parsed = parseLinkedInJob(await deps.fetchText(u));
+      let html: string;
+      try {
+        html = await deps.fetchText(u);
+      } catch (e) {
+        // LinkedIn answers 429 in bursts; one short wait usually clears it.
+        if (!/429/.test(errMsg(e)) || deps.noWait) throw e;
+        await new Promise((r) => setTimeout(r, 1500));
+        html = await deps.fetchText(u);
+      }
+      const parsed = parseLinkedInJob(html);
       tried.push(`${via}${parsed ? "" : " (no description)"}`);
       if (parsed && parsed.text.length >= 40) return { url, via, tried, ...parsed };
     } catch (e) {
@@ -150,8 +166,10 @@ async function readLinkedIn(url: string, id: string, deps: JdDeps, tried: string
   try {
     const md = await deps.fetchReader(`https://www.linkedin.com/jobs/view/${id}`);
     const text = cleanLinkedInReader(md);
-    tried.push(`reader${isWalled(text) ? " (walled)" : ""}`);
-    if (text.length >= MIN_TEXT && !isWalled(text)) {
+    const login = /^Title:\s*(Log ?In|Sign ?Up|LinkedIn Login)/im.test(md) || /welcome to your professional community/i.test(md.slice(0, 3000));
+    const walled = login || isWalled(text);
+    tried.push(`reader${walled ? " (walled)" : ""}`);
+    if (text.length >= MIN_TEXT && !walled) {
       const parts = linkedInSlugParts(url);
       const title = md.match(/^Title:\s*(.+)$/m)?.[1]?.replace(/\s*\|\s*LinkedIn.*$/i, "").trim() ?? parts.title;
       return { url, via: "reader", tried, title, company: parts.company, location: "", criteria: {}, pay: null, text };

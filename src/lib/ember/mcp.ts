@@ -29,7 +29,9 @@ const TOOLS = [
   {
     name: "scrape",
     description:
-      "Fetch one URL as compact markdown (main content only). Default maxTokens=2000. Use when you already have the URL.",
+      "Fetch one URL as compact markdown (main content only). Default maxTokens=2000. Use when you already have the URL. " +
+      "Job pages are read around walls: LinkedIn job URLs return the full JD + seniority/employment type (guest API, no sign-in chrome); Himalayas job URLs are read from its API; " +
+      "a Cloudflare/login-walled page (e.g. Arbeitnow) is looked up on the employer's own job system (pass company + title if the URL does not carry them). read_via in the header says which route worked; employer_url is the employer's own posting.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -45,6 +47,8 @@ const TOOLS = [
           type: "boolean",
           description: "Force JS rendering via Jina Reader (auto for thin pages and PDFs).",
         },
+        company: { type: "string", description: "Job pages: employer name, for the employer-copy fallback when the page is walled." },
+        title: { type: "string", description: "Job pages: job title, for the employer-copy fallback." },
       },
       required: ["url"],
     },
@@ -319,6 +323,8 @@ async function callTool(
         format: ["compact", "markdown", "outline", "text"].includes(format) ? format : "compact",
         onlyMainContent: true,
         render: bool(args.render),
+        company: str(args.company) || undefined,
+        title: str(args.title) || undefined,
       });
       return {
         url: result.url,

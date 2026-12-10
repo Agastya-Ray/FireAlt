@@ -11,6 +11,9 @@ export type ScrapeRequest = {
   waitFor?: number;
   /** Force JS-rendering via the render fallback (Jina Reader). */
   render?: boolean;
+  /** Job pages: company + title, used to find the employer's own copy when the page is walled. */
+  company?: string;
+  title?: string;
 };
 
 export type PageMetadata = {

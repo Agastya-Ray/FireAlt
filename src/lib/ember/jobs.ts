@@ -77,6 +77,8 @@ export type Job = {
 };
 
 export type JobsResult = {
+  /** Present when more matches exist than were returned: the exact call to make next (sweeps kept skipping pages). */
+  more?: string;
   jobs: Job[];
   counts: { fetched: number; matched: number; returned: number; offset: number; nextOffset: number | null };
   failed: Array<{ source: string; error: string; tried?: string[] }>;
@@ -2277,6 +2279,36 @@ function locationMatches(job: Job, locs: string[]): boolean {
   });
 }
 
+const LI_DETAILS_MAX = 15;
+const LI_DETAILS_CONCURRENCY = 4;
+
+/**
+ * details:true on LinkedIn rows: read each JD from LinkedIn's guest jobPosting fragment (no login wall) and put
+ * seniority + key lines in `summary`. Capped (15 rows, remaining call budget) so one call stays inside ~50s.
+ */
+async function addLinkedInDetails(jobs: Job[], io: Io): Promise<void> {
+  if (!jobs.some((j) => !j.summary && /linkedin\.com\/jobs\/view\//i.test(j.url))) return;
+  const { linkedInJobId, readJob } = await import("./jd");
+  const todo = jobs.filter((j) => !j.summary && linkedInJobId(j.url)).slice(0, LI_DETAILS_MAX);
+  let next = 0;
+  const worker = async () => {
+    while (next < todo.length && io.deadline - Date.now() > 4_000) {
+      const job = todo[next++]!;
+      try {
+        const r = await readJob(job.url, { fetchText: io.fetchText, fetchReader: io.fetchReader }, {}, []);
+        if (!r) continue;
+        const crit = ["Seniority level", "Employment type"].map((k) => r.criteria[k]).filter(Boolean).join(", ");
+        const sum = summarize(r.text) ?? "";
+        job.summary = [crit ? `LinkedIn: ${crit}.` : "", sum].filter(Boolean).join(" ") || undefined;
+        if (!job.pay && r.pay) job.pay = r.pay;
+      } catch {
+        /* leave this row without a summary */
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(LI_DETAILS_CONCURRENCY, todo.length) }, worker));
+}
+
 export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<JobsResult> {
   const sources = (Array.isArray(req.sources) ? req.sources : []).filter((x) => x && typeof x === "object");
   if (!sources.length) throw Object.assign(new Error("sources required"), { code: "bad_request" });
@@ -2371,14 +2403,20 @@ export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<J
   }
 
   scored.sort((a, b) => b.score - a.score);
-  const jobs = scored.slice(offset, offset + limit).map((x) => {
+  const page = scored.slice(offset, offset + limit);
+  if (req.details) await addLinkedInDetails(page.map((x) => x.job), io);
+  const jobs = page.map((x) => {
     if (req.details) return x.job;
     const { summary: _drop, ...rest } = x.job;
     return rest;
   });
+  const nextOffset = offset + jobs.length < scored.length ? offset + jobs.length : null;
   return {
+    ...(nextOffset !== null
+      ? { more: `UNREAD: ${scored.length - nextOffset} more matches. Call jobs again with the same arguments and offset=${nextOffset} (repeat until this field is gone).` }
+      : {}),
     jobs,
-    counts: { fetched: all.length, matched: scored.length, returned: jobs.length, offset, nextOffset: offset + jobs.length < scored.length ? offset + jobs.length : null },
+    counts: { fetched: all.length, matched: scored.length, returned: jobs.length, offset, nextOffset },
     failed,
     ...(io.fallbacks.length ? { fallbacks: io.fallbacks } : {}),
     ...(io.resolved.length ? { resolved: io.resolved } : {}),

@@ -176,7 +176,7 @@ Repo secrets (Settings → Secrets and variables → Actions): `GROQ_API_KEY` an
 ## ChatGPT sweep helper (Custom GPT)
 
 A ChatGPT Custom GPT can continue the sweeps without repeating work. It writes only to a
-separate, append-only review list (private Vercel Blob store `ember-gpt-sweep`), never to the real board.
+separate, append-only review list (table `gpt_files` in the ember-sweep Supabase store, see `supabase/gpt_files.sql`), never to the real board.
 
 | Route | Purpose |
 | --- | --- |
@@ -186,5 +186,5 @@ separate, append-only review list (private Vercel Blob store `ember-gpt-sweep`),
 | `POST /api/v1/gpt/stage` | Append one slice's leads/rejects (drops already-seen) |
 | `GET /api/v1/gpt/staged` | Read the review list (`?since=<ISO>`) |
 
-Auth: `EMBER_GPT_KEYS` (separate from `EMBER_API_KEYS`, so it can be revoked alone). Storage: `BLOB_READ_WRITE_TOKEN`.
+Auth: `EMBER_GPT_KEYS` (separate from `EMBER_API_KEYS`, so it can be revoked alone). Storage: the sweep store env (`SWEEP_DB_URL`, `SWEEP_DB_ANON`, `SWEEP_DB_SECRET`); Vercel Blob is no longer used.
 Refresh `data/gpt/seen-claude.json` and `data/gpt/slices.json` from the Leads Board DB when they go stale.

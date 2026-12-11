@@ -4,11 +4,10 @@
  *
  * - brief():  rules + which slices to run next (oldest first, counting Claude's and the GPT's runs)
  * - check():  which candidate jobs were already seen (Claude board snapshot, Ember daily sweep, GPT staging)
- * - stage():  APPEND-ONLY write of new leads / rejects into a separate staging area (Vercel Blob).
+ * - stage():  APPEND-ONLY write of new leads / rejects into a separate staging area (Supabase gpt_files).
  *             Nothing here ever edits or deletes; Claude reviews staging later.
  * - staged(): read the staging area back (for review).
  */
-import { get, list, put } from "@vercel/blob";
 import { waitUntil } from "@vercel/functions";
 import seenClaude from "../../../data/gpt/seen-claude.json";
 import slicesFile from "../../../data/gpt/slices.json";
@@ -16,7 +15,6 @@ import { dedupKey } from "./sweep.ts";
 import { findJobs, type Job, type JobSource } from "./jobs.ts";
 import * as db from "./sweep-state.ts";
 
-const PREFIX = "gpt-sweep/";
 const LEADS_JSON_URL =
   process.env.EMBER_LEADS_JSON_URL ?? "https://raw.githubusercontent.com/Agastya-Ray/FireAlt/leads-data/leads.json";
 
@@ -171,57 +169,65 @@ export function isSeen(ix: SeenIndex, company: string, role: string, url: string
   return false;
 }
 
-// ----------------------------------------------------------------------------- storage (Vercel Blob, append-only)
+// ----------------------------------------------------------------------------- storage (Supabase gpt_files, append-only)
 
-// Blob can go away (2026-12-06: Hobby usage quota hit -> store suspended, every call 403). The sweep must
-// keep serving jobs anyway, so the first Blob failure marks storage down for this instance and every later
-// read returns nothing / every write is skipped. Rounds then avoid repeats via the &skip= slice list.
-let blobDownUntil = 0;
-let blobDownReason = "";
+// Served runs, staged batches and the background slice cache live in the ember-sweep store's gpt_files table
+// (moved off Vercel Blob 2026-12-11: Blob's Hobby quota counts every list/put, and each /next listed three
+// prefixes and wrote up to a dozen files, so the store kept getting suspended). One RPC returns all docs of a
+// kind, so a read is one request instead of a list + one get per file. If the store fails, storage is marked
+// down for 10 minutes on this instance and reads return nothing / writes are skipped, so jobs still get served.
+let storeDownUntil = 0;
+let storeDownReason = "";
 
-function blobReady(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN) && Date.now() > blobDownUntil;
+function storeReady(): boolean {
+  return db.sweepDbReady() && Date.now() > storeDownUntil;
 }
 
-function markBlobDown(e: unknown) {
-  blobDownUntil = Date.now() + 10 * 60_000;
-  blobDownReason = String((e as Error)?.message ?? e).slice(0, 160);
-  console.error("[gpt-sweep] blob storage unavailable:", blobDownReason);
+function markStoreDown(e: unknown) {
+  storeDownUntil = Date.now() + 10 * 60_000;
+  storeDownReason = String((e as Error)?.message ?? e).slice(0, 160);
+  console.error("[gpt-sweep] file storage unavailable:", storeDownReason);
 }
 
 export function storageStatus(): string {
-  return blobReady() ? "ok" : blobDownReason ? `down (${blobDownReason})` : "not connected";
+  return storeReady() ? "ok" : storeDownReason ? `down (${storeDownReason})` : "not connected";
 }
 
-/** Run a Blob call; on failure mark storage down and return the fallback instead of failing the request. */
-async function safeBlob<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  if (!blobReady()) return fallback;
+const STORE_TIMEOUT_MS = 6_000;
+
+/** Run a storage call; on failure mark storage down and return the fallback instead of failing the request. */
+async function safeStore<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+  if (!storeReady()) return fallback;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    // The Blob SDK retries network errors for a long time; ChatGPT's browser gives up after ~30s.
+    // ChatGPT's browser gives up after ~30s, so never wait long on storage.
     const timeout = new Promise<never>((_, rej) => {
-      timer = setTimeout(() => rej(new Error("blob storage timed out")), BLOB_TIMEOUT_MS);
+      timer = setTimeout(() => rej(new Error("file storage timed out")), STORE_TIMEOUT_MS);
     });
     return await Promise.race([fn(), timeout]);
   } catch (e) {
-    markBlobDown(e);
+    markStoreDown(e);
     return fallback;
   } finally {
     clearTimeout(timer);
   }
 }
 
-const BLOB_TIMEOUT_MS = 6_000;
+type FileKind = "served" | "batches" | "cache";
 
-async function readBlobJson(pathname: string): Promise<unknown> {
-  const r = await get(pathname, { access: "private" });
-  if (!r || r.statusCode !== 200) return null;
-  const text = await new Response(r.stream).text();
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
-  }
+/** Unique, time-sortable path (the old Blob layout: <kind>/<iso stamp>-s<slice>-<random>.json). */
+function filePath(kind: FileKind, stamp: string, slice: string): string {
+  return `${kind}/${stamp.replace(/[:.]/g, "-")}-s${slice}-${Math.random().toString(36).slice(2, 10)}.json`;
+}
+
+async function putFile(kind: FileKind, path: string, doc: unknown): Promise<void> {
+  await db.rpc<string>("gpt_file_put", { p_kind: kind, p_path: path, p_doc: doc });
+}
+
+/** Docs of one kind, oldest first; `last` > 0 keeps only the newest `last`. */
+async function listFiles(kind: FileKind, last = 0): Promise<unknown[]> {
+  const rows = await db.rpc<{ o_path: string; o_doc: unknown }[] | null>("gpt_file_list", { p_kind: kind, p_last: last });
+  return (rows ?? []).map((r) => r.o_doc);
 }
 
 /** Every staged batch, oldest first. */
@@ -234,61 +240,25 @@ export type ServedRun = {
   failed: string[];
 };
 
-function listPaths(prefix: string): Promise<string[]> {
-  return safeBlob(() => listPathsRaw(prefix), []);
-}
-
-async function listPathsRaw(prefix: string): Promise<string[]> {
-  const paths: string[] = [];
-  let cursor: string | undefined;
-  do {
-    const page = await list({ prefix, cursor, limit: 1000 });
-    for (const b of page.blobs) paths.push(b.pathname);
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  return paths.sort();
-}
-
 export function loadServed(): Promise<ServedRun[]> {
-  return safeBlob(loadServedRaw, []);
-}
-
-async function loadServedRaw(): Promise<ServedRun[]> {
-  if (!blobReady()) return [];
-  const paths = await listPaths(`${PREFIX}served/`);
-  const out: ServedRun[] = [];
-  for (let i = 0; i < paths.length; i += 32) {
-    const chunk = await Promise.all(paths.slice(i, i + 32).map((p) => readBlobJson(p)));
-    for (const d of chunk)
+  return safeStore(async () => {
+    const out: ServedRun[] = [];
+    for (const d of await listFiles("served"))
       if (d && typeof d === "object" && (d as ServedRun).kind === "served" && !VOID_RUNS.has((d as ServedRun).run))
         out.push(d as ServedRun);
-  }
-  return out;
+    return out;
+  }, []);
 }
 
 /** Runs whose page never reached ChatGPT (its browser timed out), so their jobs were never judged. */
 const VOID_RUNS = new Set(["202611221245", "202611221247"]);
 
 export function loadBatches(): Promise<StageBatch[]> {
-  return safeBlob(loadBatchesRaw, []);
-}
-
-async function loadBatchesRaw(): Promise<StageBatch[]> {
-  if (!blobReady()) return [];
-  const paths: string[] = [];
-  let cursor: string | undefined;
-  do {
-    const page = await list({ prefix: `${PREFIX}batches/`, cursor, limit: 1000 });
-    for (const b of page.blobs) paths.push(b.pathname);
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  paths.sort();
-  const out: StageBatch[] = [];
-  for (let i = 0; i < paths.length; i += 32) {
-    const chunk = await Promise.all(paths.slice(i, i + 32).map((p) => readBlobJson(p)));
-    for (const d of chunk) if (d && typeof d === "object" && (d as StageBatch).kind === "batch") out.push(d as StageBatch);
-  }
-  return out;
+  return safeStore(async () => {
+    const out: StageBatch[] = [];
+    for (const d of await listFiles("batches")) if (d && typeof d === "object" && (d as StageBatch).kind === "batch") out.push(d as StageBatch);
+    return out;
+  }, []);
 }
 
 // ----------------------------------------------------------------------------- seen index
@@ -353,7 +323,7 @@ export async function brief(count = 3) {
       batches: batches.length,
       leads: batches.reduce((a, b) => a + b.leads.length, 0),
       rejects: batches.reduce((a, b) => a + b.rejects.length, 0),
-      storage_ready: blobReady(),
+      storage_ready: storeReady(),
     },
   };
 }
@@ -387,8 +357,8 @@ function str(v: unknown, max = 400): string {
 }
 
 export async function stage(body: Record<string, unknown>) {
-  if (!blobReady()) {
-    throw Object.assign(new Error("Staging storage is not connected yet (BLOB_READ_WRITE_TOKEN missing)."), {
+  if (!storeReady()) {
+    throw Object.assign(new Error(`Staging storage is not available right now (${storageStatus()}).`), {
       code: "bad_request",
     });
   }
@@ -458,16 +428,11 @@ export async function stage(body: Record<string, unknown>) {
     rejects,
     notes: str(body.notes, 1000) || undefined,
   };
-  const stamp = at.replace(/[:.]/g, "-");
   try {
-    await put(`${PREFIX}batches/${stamp}-s${slice}.json`, JSON.stringify(batch, null, 1), {
-      access: "private",
-      addRandomSuffix: true,
-      contentType: "application/json",
-    });
+    await putFile("batches", filePath("batches", at, slice), batch);
   } catch (e) {
-    markBlobDown(e);
-    throw Object.assign(new Error(`Staging storage is unavailable right now (${blobDownReason}).`), { code: "bad_request" });
+    markStoreDown(e);
+    throw Object.assign(new Error(`Staging storage is unavailable right now (${storeDownReason}).`), { code: "bad_request" });
   }
   return { saved: true, slice, at, leads_saved: leads.length, rejects_saved: rejects.length, dropped };
 }
@@ -601,9 +566,7 @@ type CachedSlice = { slice: string; at: string; jobs: Job[]; failed: string[] };
 /** Background-fetched slice results that are newer than the slice's last served/staged run. */
 async function loadSliceCache(lastRun: Record<string, string>): Promise<Map<string, CachedSlice>> {
   const out = new Map<string, CachedSlice>();
-  if (!blobReady()) return out;
-  const paths = await listPaths(`${PREFIX}cache/`);
-  const docs = await safeBlob(() => Promise.all(paths.slice(-60).map((p) => readBlobJson(p))), [] as unknown[]);
+  const docs = await safeStore(() => listFiles("cache", 60), [] as unknown[]);
   for (const d of docs) {
     const c = d as CachedSlice | null;
     if (!c?.slice || !Array.isArray(c.jobs)) continue;
@@ -628,7 +591,9 @@ export async function serveNext(maxCandidates = 40, dryRun = false, maxSlices = 
     }
   }
   // Store slow or down: still serve jobs in the shared page format, so every job keeps its own SAVE link
-  // (the links carry url/company/role, so they work without the run record).
+  // (the links carry url/company/role, so they work without the run record). The fallback's file storage
+  // is the same store, so skip it instead of waiting on it again.
+  markStoreDown(new Error("shared store failed twice"));
   const legacy = await serveNextLegacy(maxCandidates, dryRun, maxSlices, skip);
   const run = legacy?.run ?? new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
   return {
@@ -896,17 +861,14 @@ async function serveNextLegacy(maxCandidates = 40, dryRun = false, maxSlices = 9
   }
   const debug = `storage ${storageStatus()}, cache ${cache.size}, fetched ${fetchList.length}, done in time ${[...pending.keys()].filter((id) => results.has(id)).join(",") || "none"} after ${Date.now() - t0}ms`;
   // Anything still running finishes in the background and is cached for the next round.
-  if (!dryRun && blobReady()) {
+  if (!dryRun && storeReady()) {
     for (const [id, p] of pending) {
       if (results.has(id)) continue;
       waitUntil(
-        p.then((v) =>
-          put(`${PREFIX}cache/${new Date().toISOString().replace(/[:.]/g, "-")}-s${id}.json`, JSON.stringify({ slice: id, at: new Date().toISOString(), ...v }), {
-            access: "private",
-            addRandomSuffix: true,
-            contentType: "application/json",
-          }),
-        ).catch((e: unknown) => markBlobDown(e)),
+        p.then((v) => {
+          const now = new Date().toISOString();
+          return putFile("cache", filePath("cache", now, id), { slice: id, at: now, ...v });
+        }).catch((e: unknown) => markStoreDown(e)),
       );
     }
   }
@@ -951,16 +913,8 @@ async function serveNextLegacy(maxCandidates = 40, dryRun = false, maxSlices = 9
       records.push({ kind: "served", run, at, slice: s.id, failed: got.failed, candidates: mine.map(({ slice: _s, ...c }) => c) });
     }
   }
-  if (blobReady() && !dryRun) {
-    await safeBlob(() => Promise.all(
-      records.map((rec) =>
-        put(`${PREFIX}served/${at.replace(/[:.]/g, "-")}-s${rec.slice}.json`, JSON.stringify(rec, null, 1), {
-          access: "private",
-          addRandomSuffix: true,
-          contentType: "application/json",
-        }),
-      ),
-    ), []);
+  if (storeReady() && !dryRun && records.length) {
+    await safeStore(() => Promise.all(records.map((rec) => putFile("served", filePath("served", at, rec.slice), rec))), []);
   }
   if (!candidates.length) return dryRun ? { run, at, tried, candidates, slice_names: [], debug } : null;
   const names = Object.fromEntries(ordered.map((s) => [s.id, s.name]));

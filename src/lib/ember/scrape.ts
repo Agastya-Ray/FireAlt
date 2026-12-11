@@ -83,6 +83,11 @@ function jdDeps(): JdDeps {
       const r = await findJobs({ sources: [{ type: "company", board: company }], include: keywords.length ? keywords : undefined, details: true, limit: 60 }, { budgetMs: 25_000 });
       return r.jobs.map((j) => ({ title: j.title, url: j.url, location: j.location, summary: j.summary }));
     },
+    linkedinCopies: async (company, title) => {
+      const { findLinkedInCopies } = await import("./jobs");
+      const jobs = await findLinkedInCopies(company, title, { budgetMs: 20_000 });
+      return jobs.map((j) => ({ title: j.title, url: j.url, location: j.location }));
+    },
   };
 }
 
@@ -134,13 +139,19 @@ function pickFormat(req: ScrapeRequest): EmberFormat {
   return "compact";
 }
 
-function frontMatter(meta: PageMetadata, url: string): string {
+function frontMatter(meta: PageMetadata, url: string, truncated = false, maxTokens = 0): string {
   const lines = [
     `title: ${meta.title || "(untitled)"}`,
     `url: ${url}`,
     meta.description ? `description: ${meta.description}` : "",
     meta.published ? `published: ${meta.published}` : "",
     meta.author ? `author: ${meta.author}` : "",
+    // Sweeps missed cut-off JDs (Dec 2026, Norstella): say it plainly so the caller re-reads with a bigger cap.
+    truncated
+      ? maxTokens >= HARD_CAP
+        ? `truncated: yes, page is longer than the ${HARD_CAP}-token cap; the rest is not shown`
+        : `truncated: yes, page is longer than maxTokens ${maxTokens}; call again with maxTokens ${HARD_CAP}`
+      : "",
   ].filter(Boolean);
   return `---\n${lines.join("\n")}\n---\n`;
 }
@@ -229,9 +240,11 @@ export async function scrapeUrl(req: ScrapeRequest): Promise<ScrapeResult> {
   }
   if (walled) return aroundWall(url, req, format, maxTokens, ["direct (walled)", "reader (walled)"]);
 
-  const budget = Math.max(32, maxTokens - estimateTokens(frontMatter(meta, url)));
+  const budget = Math.max(32, maxTokens - estimateTokens(frontMatter(meta, url, true)));
+  const whole = markdown;
   markdown = trimToTokens(markdown, budget);
-  const titled = `${frontMatter(meta, url)}\n${markdown}`.trim();
+  const cut = markdown.length < whole.length;
+  const titled = `${frontMatter(meta, url, cut, maxTokens)}\n${markdown}`.trim();
   const links = collectLinks(parsed.document.body ?? parsed.document.documentElement, url, 120);
 
   return {

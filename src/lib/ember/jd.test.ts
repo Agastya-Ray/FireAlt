@@ -10,6 +10,7 @@ import {
   parseLinkedInJob,
   pickHimalayasJob,
   readJob,
+  jdMarkdown,
   titleScore,
 } from "./jd.ts";
 
@@ -129,4 +130,39 @@ test("readJob: LinkedIn all routes walled -> employer copy from slug", async () 
     companyJobs: async (company) => (company === "experis uk" ? [{ title: "Junior Business Analyst", url: "https://jobs.lever.co/experis/1", location: "London" }] : []),
   });
   assert.equal(r?.via, "employer-copy");
+});
+
+test("readJob: walled employer page -> LinkedIn copy of the same role, before the company chain", async () => {
+  const tried: string[] = [];
+  let chainCalled = false;
+  const r = await readJob(
+    "https://careers.norstella.com/jobs/18446026-clinical-data-assurance-scientist-rwd-and-ai",
+    {
+      fetchText: async (u) => {
+        if (u.includes("jobs-guest/jobs/api/jobPosting/4487233737"))
+          return `<h2 class="top-card-layout__title">Clinical Data Assurance Scientist (RWD &amp; AI)</h2><a class="topcard__org-name-link">Norstella</a><div class="show-more-less-html__markup">${"Requires 4-8 years in RWD evidence generation. ".repeat(12)}</div>`;
+        throw new Error("403");
+      },
+      fetchReader: async () => "Just a moment...",
+      linkedinCopies: async () => [
+        { title: "Clinical Data Assurance Scientist (RWD & AI)", url: "https://in.linkedin.com/jobs/view/clinical-data-assurance-scientist-rwd-ai-at-norstella-4487233737", location: "India" },
+      ],
+      companyJobs: async () => {
+        chainCalled = true;
+        return [];
+      },
+    },
+    { company: "Norstella", title: "Clinical Data Assurance Scientist (RWD & AI)" },
+    tried,
+  );
+  assert.equal(r?.via, "employer-copy (linkedin)");
+  assert.match(r!.text, /4-8 years/);
+  assert.equal(r?.url, "https://careers.norstella.com/jobs/18446026-clinical-data-assurance-scientist-rwd-and-ai");
+  assert.equal(chainCalled, false);
+  assert.ok(tried.some((t) => t.includes('linkedin-copy Norstella (1 jobs, matched')));
+});
+
+test("jdMarkdown flags a cut-off JD", () => {
+  const md = jdMarkdown({ url: "u", title: "t", company: "c", location: "", criteria: {}, pay: null, text: "x".repeat(5000), via: "page", tried: [] }, 1000);
+  assert.match(md, /truncated: yes/);
 });

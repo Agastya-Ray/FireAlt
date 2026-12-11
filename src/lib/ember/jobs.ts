@@ -2309,6 +2309,49 @@ async function addLinkedInDetails(jobs: Job[], io: Io): Promise<void> {
   await Promise.all(Array.from({ length: Math.min(LI_DETAILS_CONCURRENCY, todo.length) }, worker));
 }
 
+/**
+ * LinkedIn copies of one role at one company: the fast, targeted route for an employer page behind a bot wall
+ * (Dec 2026: Norstella's Cloudflare-walled career site; the full company chain spent its budget on slug guesses
+ * and never reached LinkedIn). Company filter (f_C) first, then keyword "<title> <company>", India then Worldwide.
+ */
+export async function findLinkedInCopies(company: string, title: string, deps: JobsDeps = {}): Promise<Job[]> {
+  const name = company.trim();
+  const role = title.trim();
+  if (!name || !role) return [];
+  const io: Io = {
+    fetchText: deps.fetchText ?? defaultFetchText,
+    postJson: deps.postJson ?? defaultPostJson,
+    fetchReader: deps.fetchReader ?? defaultFetchReader,
+    searchWeb: async () => [],
+    now: (deps.now ?? Date.now)(),
+    resolved: [],
+    fallbacks: [],
+    tried: new Map(),
+    deadline: Date.now() + (deps.budgetMs ?? 20_000),
+  };
+  const req: JobsRequest = { sources: [], include: [role], pages: 1 };
+  const label = `linkedin copy`;
+  const own = (jobs: Job[]) => jobs.filter((j) => nameMatches(j.company, name));
+  let id: string | null = null;
+  try {
+    id = await linkedInCompanyId(name, io);
+  } catch {
+    /* keyword search below */
+  }
+  for (const location of ["India", "Worldwide"]) {
+    if (Date.now() > io.deadline - 2_000) break;
+    try {
+      const jobs = id
+        ? await fetchLinkedIn({ type: "linkedin", board: location }, req, io, label, id)
+        : own(await fetchLinkedIn({ type: "linkedin", board: location }, { ...req, include: [`${role} ${name}`] }, io, label));
+      if (jobs.length) return jobs;
+    } catch {
+      /* next location */
+    }
+  }
+  return [];
+}
+
 export async function findJobs(req: JobsRequest, deps: JobsDeps = {}): Promise<JobsResult> {
   const sources = (Array.isArray(req.sources) ? req.sources : []).filter((x) => x && typeof x === "object");
   if (!sources.length) throw Object.assign(new Error("sources required"), { code: "bad_request" });

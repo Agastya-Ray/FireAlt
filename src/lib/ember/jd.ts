@@ -27,6 +27,8 @@ export type JdDeps = {
   fetchReader: (url: string) => Promise<string>;
   /** Find a company's open jobs (jobs.ts company chain). Returns title/url/summary per job. */
   companyJobs?: (company: string, keywords: string[]) => Promise<Array<{ title: string; url: string; location: string; summary?: string }>>;
+  /** LinkedIn postings of this exact role at this company (tried before the slower company chain). */
+  linkedinCopies?: (company: string, title: string) => Promise<Array<{ title: string; url: string; location: string; summary?: string }>>;
 };
 
 const MIN_TEXT = 250;
@@ -265,12 +267,30 @@ export function aggregatorParts(url: string): { company: string; title: string }
 }
 
 async function readEmployerCopy(url: string, company: string, title: string, deps: JdDeps, tried: string[]): Promise<JdResult | null> {
-  if (!deps.companyJobs || !company || !title) {
+  if ((!deps.companyJobs && !deps.linkedinCopies) || !company || !title) {
     tried.push("employer-copy (no company/title)");
     return null;
   }
   const kws = titleWords(title).slice(0, 3);
+  // 1. LinkedIn copy of the same role: one targeted search, so a walled employer site still gets read.
+  if (deps.linkedinCopies && !linkedInJobId(url)) {
+    try {
+      const li = await deps.linkedinCopies(company, title);
+      const best = li
+        .map((j) => ({ j, score: titleScore(title, j.title) }))
+        .filter((x) => x.score >= 0.6)
+        .sort((x, y) => y.score - x.score)[0];
+      tried.push(`linkedin-copy ${company} (${li.length} jobs${best ? `, matched "${best.j.title}"` : ", no title match"})`);
+      const id = best ? linkedInJobId(best.j.url) : null;
+      const r = best && id ? await readLinkedIn(best.j.url, id, deps, tried) : null;
+      if (r && best) return { ...r, url, via: "employer-copy (linkedin)", title: r.title || best.j.title, company: r.company || company, employerUrl: best.j.url, tried };
+    } catch (e) {
+      tried.push(`linkedin-copy (${errMsg(e)})`);
+    }
+  }
+  // 2. The employer's own job system (company chain in jobs.ts).
   try {
+    if (!deps.companyJobs) return null;
     const jobs = await deps.companyJobs(company, kws);
     const best = jobs
       .map((j) => ({ j, score: titleScore(title, j.title) }))
@@ -347,6 +367,7 @@ export function jdMarkdown(r: JdResult, maxChars: number): string {
     `url: ${r.url}`,
     r.employerUrl ? `employer_url: ${r.employerUrl}` : "",
     `read_via: ${r.via}`,
+    r.text.length > maxChars ? `truncated: yes, JD is longer than this read; call again with maxTokens ${Math.min(8000, Math.ceil(r.text.length / 4) + 500)}` : "",
   ].filter(Boolean);
   const body = r.text.length > maxChars ? `${r.text.slice(0, maxChars)}…` : r.text;
   return `---\n${head.join("\n")}\n---\n\n${body}`;

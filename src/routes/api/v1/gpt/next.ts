@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/v1/gpt/next")({
           const round = clamp(p.get("round"), 1, rounds, 1);
           const dry = p.get("dry") === "1";
           // Slices already used in earlier rounds of this chain. Keeps rounds from repeating even when the
-          // served-run store is unavailable (Blob suspended), since the rotation then can't see past rounds.
+          // served-run store is unavailable (shared store down), since the rotation then can't see past rounds.
           const skip = new Set((p.get("skip") ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 200));
           const t0 = Date.now();
           const served = await serveNext(n, dry, 99, skip);

@@ -1,4 +1,5 @@
 import { assertPublicHost, assertPublicHttpUrl } from "./url-guard";
+import { gunzipSync } from "node:zlib";
 import { readBodyCapped } from "./read-body";
 
 const MAX_BYTES = 2_000_000;
@@ -117,6 +118,16 @@ export async function fetchPage(
     const len = Number(res.headers.get("content-length") ?? "0");
     if (len > maxBytes) {
       throw Object.assign(new Error(`Page is larger than ${Math.round(maxBytes / 1e6)}MB`), { code: "too_large" });
+    }
+    // Gzipped files served as files (e.g. sitemaps/index.xml.gz), not as Content-Encoding: decompress to text.
+    if (/gzip/i.test(contentType) || (/\.gz(?:$|\?)/i.test(finalUrl) && !/^text\/html/i.test(contentType))) {
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.byteLength > maxBytes) {
+        throw Object.assign(new Error(`Page is larger than ${Math.round(maxBytes / 1e6)}MB`), { code: "too_large" });
+      }
+      const isGz = buf[0] === 0x1f && buf[1] === 0x8b;
+      const out = isGz ? gunzipSync(buf, { maxOutputLength: HARD_MAX_BYTES }) : buf;
+      return { url: finalUrl, status: res.status, contentType: "application/xml", body: new TextDecoder("utf-8").decode(out) };
     }
     if (contentType && !isTextType(contentType) && !contentType.startsWith("text/")) {
       throw Object.assign(new Error(`Unsupported content type: ${contentType.split(";")[0]}`), {

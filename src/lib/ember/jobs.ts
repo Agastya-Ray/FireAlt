@@ -1,3 +1,4 @@
+import { defaultJobPattern, jobFromUrl, parseSitemap, type SitemapEntry } from "./sitemap.ts";
 export type JobSourceType =
   | "greenhouse"
   | "lever"
@@ -31,6 +32,7 @@ export type JobSourceType =
   | "phenom"
   | "oracle"
   | "company"
+  | "sitemap"
   | "auto";
 
 export type JobSource = {
@@ -236,7 +238,7 @@ function needBoard(src: JobSource): string {
 }
 
 export function sourceLabel(src: JobSource): string {
-  if (["url", "talentbrew", "successfactors", "html", "cutshort", "auto"].includes(src.type)) {
+  if (["url", "talentbrew", "successfactors", "html", "cutshort", "auto", "sitemap"].includes(src.type)) {
     return `${src.type}:${src.url ?? ""}`;
   }
   if (src.board) return `${src.type}:${src.board}`;
@@ -880,6 +882,61 @@ async function fetchHtmlListing(src: JobSource, io: Io, label: string): Promise<
     if (!jobs.length) break;
     jobs.forEach((j) => seen.add(j.url));
     out.push(...jobs);
+  }
+  return out;
+}
+
+const SITEMAP_MAX_CHILDREN = 8;
+const SITEMAP_MAX_URLS = 20_000;
+
+/**
+ * Job boards whose search is JS-only or disallowed for bots (Welcome to the Jungle, Hiredly) still list every
+ * posting in their XML sitemaps (robots.txt "Sitemap:"). url = sitemap or sitemap index (.xml or .xml.gz);
+ * pattern = regex the posting URLs must match (known boards have a default). Title/company/location come from the
+ * URL slug; posted = the sitemap's lastmod. Child sitemaps with "job" in their URL are read first, newest first.
+ */
+async function fetchSitemapJobs(src: JobSource, io: Io, label: string): Promise<Job[]> {
+  const root = src.url?.trim();
+  if (!root) throw new Error("sitemap source needs a url (the sitemap or sitemap index, e.g. from robots.txt)");
+  const linkRe = src.pattern?.trim() ? compileLinkPattern(src.pattern) : defaultJobPattern(root) ?? /job/i;
+  const first = parseSitemap(await io.fetchText(root));
+  const entries: SitemapEntry[] = [];
+  if (first.kind === "urlset") entries.push(...first.entries);
+  else {
+    const kids = [...first.entries].sort((a, b) => {
+      const ja = /job|offre|position|vacanc/i.test(a.loc) ? 1 : 0;
+      const jb = /job|offre|position|vacanc/i.test(b.loc) ? 1 : 0;
+      return jb - ja || (b.lastmod ?? "").localeCompare(a.lastmod ?? "");
+    });
+    const chosen = kids.some((k) => /job|offre|position|vacanc/i.test(k.loc)) ? kids.filter((k) => /job|offre|position|vacanc/i.test(k.loc)) : kids;
+    const results = await Promise.allSettled(chosen.slice(0, SITEMAP_MAX_CHILDREN).map(async (k) => parseSitemap(await io.fetchText(k.loc))));
+    for (const r of results) {
+      if (r.status !== "fulfilled") continue;
+      // One more level for nested indexes (index -> per-language index -> urlsets) is not followed: keep it cheap.
+      if (r.value.kind === "urlset") entries.push(...r.value.entries);
+      if (entries.length >= SITEMAP_MAX_URLS) break;
+    }
+    if (!entries.length && results.every((r) => r.status === "rejected")) {
+      throw new Error(`Could not read any child sitemap (${results.length} tried)`);
+    }
+  }
+  const seen = new Set<string>();
+  const out: Job[] = [];
+  for (const e of entries) {
+    if (!linkRe.test(e.loc) || seen.has(e.loc)) continue;
+    seen.add(e.loc);
+    const j = jobFromUrl(e.loc);
+    if (!j) continue;
+    out.push({
+      title: j.title,
+      company: j.company,
+      location: j.location,
+      remote: /remote|t[eé]l[eé]travail/i.test(`${j.title} ${j.location}`) ? "Remote" : "Unknown",
+      url: e.loc,
+      posted: toIso(e.lastmod),
+      pay: null,
+      source: label,
+    });
   }
   return out;
 }
@@ -2122,7 +2179,7 @@ function named(jobs: Job[], name: string): Job[] {
 
 /** Errors that mean "this board address is wrong or unreadable", not "the network blipped". */
 function fallbackWorthy(src: JobSource, msg: string): boolean {
-  if (["remotive", "wwr", "himalayas", "jobicy", "workingnomads", "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "url", "html"].includes(src.type)) return false;
+  if (["remotive", "wwr", "himalayas", "jobicy", "workingnomads", "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "url", "html", "sitemap"].includes(src.type)) return false;
   return /\b(404|403|410|429|5\d\d)\b|No supported job system|not finish loading|no embedded search|needs a board|must look like|Invalid JSON|Unexpected token|timed? ?out|aborted/i.test(msg);
 }
 
@@ -2246,6 +2303,8 @@ async function fetchNative(src: JobSource, req: JobsRequest, io: Io): Promise<Jo
       io.fallbacks.push({ source: label, via: found.via === "linkedin" ? "linkedin (company's postings)" : sourceLabel(found.via), reason: "company lookup" });
       return named(found.jobs, name);
     }
+    case "sitemap":
+      return fetchSitemapJobs(src, io, label);
     case "url": {
       const u = src.url?.trim();
       if (!u) throw new Error("url source needs a url");

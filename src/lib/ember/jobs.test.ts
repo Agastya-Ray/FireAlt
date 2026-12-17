@@ -1225,3 +1225,43 @@ test("company fallback uses LinkedIn's company filter when the company page give
   assert.equal(li.searchParams.get("keywords"), "analyst");
   assert.equal(li.searchParams.get("f_WT"), null);
 });
+
+test("sitemap source: index -> job child sitemap -> WTTJ postings from URL slugs", async () => {
+  const index = `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <sitemap><loc>https://www.welcometothejungle.com/sitemaps/companies.xml.gz</loc><lastmod>2026-10-11</lastmod></sitemap>
+    <sitemap><loc>https://www.welcometothejungle.com/sitemaps/jobs-en.xml.gz</loc><lastmod>2026-10-11</lastmod></sitemap>
+  </sitemapindex>`;
+  const jobsXml = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://www.welcometothejungle.com/en/companies/alma/jobs/business-analyst_paris_ALMA_awAo3XP</loc><lastmod>${day(2)}</lastmod></url>
+    <url><loc>https://www.welcometothejungle.com/fr/companies/alma/jobs/business-analyst_paris_ALMA_awAo3XP</loc><lastmod>${day(2)}</lastmod></url>
+    <url><loc>https://www.welcometothejungle.com/en/companies/qonto/jobs/sales-executive_paris</loc><lastmod>${day(1)}</lastmod></url>
+    <url><loc>https://www.welcometothejungle.com/en/companies/pigment/jobs/data-analyst_paris_PIGME_x1</loc><lastmod>${day(60)}</lastmod></url>
+  </urlset>`;
+  const seen: string[] = [];
+  const r = await findJobs(
+    { sources: [{ type: "sitemap", url: "https://www.welcometothejungle.com/sitemaps/index.xml.gz" }], include: ["analyst"], postedWithinDays: 30 },
+    {
+      fetchText: async (u) => {
+        seen.push(u);
+        if (u.endsWith("index.xml.gz")) return index;
+        if (u.endsWith("jobs-en.xml.gz")) return jobsXml;
+        throw new Error("should not read " + u);
+      },
+      now: () => NOW,
+    },
+  );
+  assert.deepEqual(seen, ["https://www.welcometothejungle.com/sitemaps/index.xml.gz", "https://www.welcometothejungle.com/sitemaps/jobs-en.xml.gz"]);
+  assert.equal(r.jobs.length, 1);
+  assert.equal(r.jobs[0]!.title, "Business Analyst");
+  assert.equal(r.jobs[0]!.company, "Alma");
+  assert.equal(r.jobs[0]!.location, "Paris");
+  assert.ok(r.jobs[0]!.url.includes("/en/companies/alma/"));
+});
+
+test("sitemap source: Hiredly urlset", async () => {
+  const xml = `<urlset><url><loc>https://my.hiredly.com/jobs/jobs-malaysia-prism-tech-sdn-bhd-job-data-analyst</loc><lastmod>${day(3)}</lastmod></url>
+    <url><loc>https://my.hiredly.com/companies/prism-tech</loc></url></urlset>`;
+  const r = await findJobs({ sources: [{ type: "sitemap", url: "https://my.hiredly.com/sitemap-jobs.xml" }] }, { fetchText: async () => xml, now: () => NOW });
+  assert.equal(r.jobs.length, 1);
+  assert.deepEqual([r.jobs[0]!.title, r.jobs[0]!.company, r.jobs[0]!.location], ["Data Analyst", "Prism Tech Sdn Bhd", "Malaysia"]);
+});

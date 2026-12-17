@@ -138,6 +138,7 @@ const TOOLS = [
       "Indian boards: cutshort (url=optional cutshort.io listing, default remote jobs; shows pay in ₹), instahyre (`include` words are searched as designations). " +
       "linkedin: public job search; board=location (default \"India\"); `include` words are the keywords (required); remoteOnly or locations [\"remote\"] adds LinkedIn's remote filter; postedWithinDays is passed to LinkedIn. " +
       "phenom: url=a Phenom careers site page (e.g. https://careers.cisco.com/global/en/search-results); `include` words are searched. " +
+      "sitemap: url=a job board's XML sitemap or sitemap index (.xml or .xml.gz, from its robots.txt) for boards whose search is JS-only or bot-disallowed; optional pattern=regex for posting URLs (defaults for Welcome to the Jungle https://www.welcometothejungle.com/sitemaps/index.xml.gz and Hiredly https://my.hiredly.com/sitemap-index.xml). Title/company/city come from the URL, posted = sitemap lastmod; scrape the posting for the JD. " +
       "oracle: url=an Oracle Recruiting Cloud site (https://<x>.fa.<dc>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<SITE>); read through its REST API. " +
       "company: board=company name (e.g. \"Cisco\", \"NatWest\") when you don't know its job system: tries the company's slug on Greenhouse/Lever/Ashby/SmartRecruiters/Workable, then web search for its careers or job-system page, then LinkedIn (that company's postings only). " +
       "AUTOMATIC FALLBACKS: a board that 404s, 403s, is rate-limited or has no detectable job system is not just reported: Ember runs the company chain above (give `company` on the source when the slug is not the name). Workday 429 is read from the rendered page. Every fallback used is listed in `fallbacks`, and `resolved` gives the working source to save. Anything still in `failed` lists `tried`. " +
@@ -160,7 +161,7 @@ const TOOLS = [
                 enum: [
                   "greenhouse", "lever", "ashby", "remotive", "wwr", "url", "workday", "talentbrew", "smartrecruiters", "workable", "teamtailor",
                   "successfactors", "jobvite", "html", "auto", "recruitee", "bamboohr", "breezy", "personio", "himalayas", "jobicy", "workingnomads",
-                  "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "phenom", "oracle", "company",
+                  "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "phenom", "oracle", "company", "sitemap",
                 ],
               },
               board: {
@@ -171,9 +172,9 @@ const TOOLS = [
               url: {
                 type: "string",
                 description:
-                  "JSON endpoint for type=url. talentbrew: listing page URL ending in /1. successfactors: careers site root. html: listing page URL (optional {offset}/{page}). auto: the company's careers page. cutshort: a cutshort.io listing page.",
+                  "JSON endpoint for type=url. talentbrew: listing page URL ending in /1. successfactors: careers site root. html: listing page URL (optional {offset}/{page}). auto: the company's careers page. sitemap: the sitemap URL. cutshort: a cutshort.io listing page.",
               },
-              pattern: { type: "string", description: "type=html only: regex (case-insensitive) that a job link's href must match." },
+              pattern: { type: "string", description: "type=html: regex (case-insensitive) that a job link's href must match. type=sitemap: optional regex for posting URLs." },
               company: { type: "string", description: "Optional company name, used by the automatic fallback when the board cannot be read." },
             },
             required: ["type"],

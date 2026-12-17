@@ -12,6 +12,7 @@ import { estimateTokens, tokenStats, trimToTokens } from "./tokens";
 import { stripLinkBoilerplate } from "./reader-clean";
 import type { EmberFormat, PageMetadata, ScrapeRequest, ScrapeResult } from "./types";
 import { assertPublicHost, assertPublicHttpUrl, stripTracking } from "./url-guard";
+import { looksLikeSitemap, parseSitemap, sitemapMarkdown } from "./sitemap";
 import { isSpecialJobUrl, isWalled, jdMarkdown, readJob, type JdDeps, type JdResult } from "./jd";
 
 const DEFAULT_MAX_TOKENS = 2000;
@@ -190,6 +191,20 @@ export async function scrapeUrl(req: ScrapeRequest): Promise<ScrapeResult> {
     }
   }
 
+  if (looksLikeSitemap(html)) {
+    const markdown = trimToTokens(sitemapMarkdown(parseSitemap(html), url), maxTokens);
+    return {
+      url,
+      title: "Sitemap",
+      markdown,
+      text: markdown,
+      links: [],
+      metadata: { ...emptyMeta(), canonical: url, title: "Sitemap" },
+      tokens: tokenStats(html, markdown),
+      format,
+    };
+  }
+
   if (
     ct.includes("application/json") ||
     ct.includes("text/plain") ||
@@ -219,6 +234,9 @@ export async function scrapeUrl(req: ScrapeRequest): Promise<ScrapeResult> {
 
   const compact = format === "compact" || format === "outline" || format === "text";
   let markdown = htmlToMarkdown(main, compact);
+  // Job boards that render the description with JS still ship it as schema.org JobPosting for Google Jobs.
+  const posting = jobPostingMarkdown(meta.jsonLd);
+  if (posting && !toPlainText(markdown).includes(posting.probe)) markdown = `${posting.markdown}\n\n${markdown}`;
   if (format === "outline") markdown = toOutline(markdown, meta.title, meta.description);
   if (format === "text") markdown = toPlainText(markdown);
 
@@ -244,4 +262,86 @@ export async function scrapeUrl(req: ScrapeRequest): Promise<ScrapeResult> {
     tokens: tokenStats(html, titled),
     format,
   };
+}
+
+type Rec = Record<string, unknown>;
+
+function findJobPosting(v: unknown, depth = 0): Rec | null {
+  if (!v || typeof v !== "object" || depth > 4) return null;
+  if (Array.isArray(v)) {
+    for (const x of v) {
+      const f = findJobPosting(x, depth + 1);
+      if (f) return f;
+    }
+    return null;
+  }
+  const r = v as Rec;
+  const t = r["@type"];
+  if (t === "JobPosting" || (Array.isArray(t) && t.includes("JobPosting"))) return r;
+  return findJobPosting(r["@graph"], depth + 1);
+}
+
+function str(v: unknown): string {
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number") return String(v);
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const r = v as Rec;
+    return str(r.name ?? r.value ?? "");
+  }
+  if (Array.isArray(v)) return v.map(str).filter(Boolean).join(", ");
+  return "";
+}
+
+function placeText(v: unknown): string {
+  const list = Array.isArray(v) ? v : v ? [v] : [];
+  return list
+    .map((p) => {
+      const a = ((p as Rec)?.address ?? {}) as Rec;
+      return [str(a.addressLocality), str(a.addressRegion), str(a.addressCountry)].filter(Boolean).join(", ");
+    })
+    .filter(Boolean)
+    .join(" | ");
+}
+
+function salaryText(v: unknown): string {
+  if (!v || typeof v !== "object") return str(v);
+  const r = v as Rec;
+  const val = (r.value ?? {}) as Rec;
+  const min = str(val.minValue);
+  const max = str(val.maxValue);
+  const one = str(val.value);
+  const range = min || max ? [min, max].filter(Boolean).join("-") : one;
+  return range ? `${str(r.currency)} ${range}${val.unitText ? ` per ${str(val.unitText).toLowerCase()}` : ""}`.trim() : "";
+}
+
+/** schema.org JobPosting (JSON-LD) as markdown, plus a probe string to tell if the page text already has it. */
+export function jobPostingMarkdown(jsonLd: unknown[]): { markdown: string; probe: string } | null {
+  const jp = findJobPosting(jsonLd);
+  if (!jp) return null;
+  const desc = str(jp.description)
+    .replace(/<\s*(br|\/p|\/li|\/h\d|\/div)\s*\/?>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "- ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
+    .trim();
+  if (!desc && !str(jp.title)) return null;
+  const lines = [
+    `## ${str(jp.title) || "Job posting"}`,
+    str(jp.hiringOrganization) ? `Company: ${str(jp.hiringOrganization)}` : "",
+    placeText(jp.jobLocation) ? `Location: ${placeText(jp.jobLocation)}` : "",
+    str(jp.jobLocationType) ? `Location type: ${str(jp.jobLocationType)}` : "",
+    str(jp.applicantLocationRequirements) ? `Applicants from: ${str(jp.applicantLocationRequirements)}` : "",
+    str(jp.employmentType) ? `Employment: ${str(jp.employmentType)}` : "",
+    salaryText(jp.baseSalary) ? `Pay: ${salaryText(jp.baseSalary)}` : "",
+    str(jp.datePosted) ? `Posted: ${str(jp.datePosted)}` : "",
+    str(jp.validThrough) ? `Closes: ${str(jp.validThrough)}` : "",
+  ].filter(Boolean);
+  return { markdown: `${lines.join("\n")}\n\n${desc}`.trim(), probe: desc.slice(0, 60) };
 }

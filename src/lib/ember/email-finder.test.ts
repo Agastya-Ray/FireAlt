@@ -119,7 +119,7 @@ test("no input and no keys give clear notes", async () => {
   const none = await findEmail({}, { fetchJson: async () => ({ status: 500, data: null }), keys: {} });
   assert.match(none.notes.join(" "), /LinkedIn profile link/);
   const nokeys = await findEmail({ linkedin: "jane" }, { fetchJson: async () => ({ status: 500, data: null }), keys: {} });
-  assert.match(nokeys.notes.join(" "), /No email-finder API keys/);
+  assert.match(nokeys.notes.join(" "), /last route .* not set up/);
 });
 
 test("tomba needs a LinkedIn link and is skipped without one", async () => {

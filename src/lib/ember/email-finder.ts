@@ -460,7 +460,7 @@ export async function findEmail(req: FindEmailRequest, deps: EmailFinderDeps): P
   const best = confirmed ?? hits[0];
   if (!confirmed) {
     const anyKey = PROVIDER_ORDER.some((p) => (deps.keys[p] ?? []).length > 0);
-    if (!anyKey) notes.push("No email-finder API keys are set on the server.");
+    if (!anyKey) notes.push("Free routes found no proof for this person. The last route (Apollo-like providers) is not set up: no keys on the server.");
     else if (attempts.every((a) => a.outcome !== "found" && a.outcome !== "no_match"))
       notes.push("Every provider was out of credits or failed; nothing was checked.");
     else notes.push("No provider could confirm a mailbox for this person. Not guessing.");

@@ -2,6 +2,2050 @@
  "built": "2026-12-08",
  "slices": [
   {
+   "id": "cat-gh-hub-001",
+   "name": "Catalog gh-hub-001: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-002",
+   "name": "Catalog gh-hub-002: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-003",
+   "name": "Catalog gh-hub-003: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-004",
+   "name": "Catalog gh-hub-004: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-004"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-005",
+   "name": "Catalog gh-hub-005: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-005"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-006",
+   "name": "Catalog gh-hub-006: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-006"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-007",
+   "name": "Catalog gh-hub-007: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-007"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-008",
+   "name": "Catalog gh-hub-008: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-008"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-009",
+   "name": "Catalog gh-hub-009: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-009"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-010",
+   "name": "Catalog gh-hub-010: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-010"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-011",
+   "name": "Catalog gh-hub-011: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-011"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-012",
+   "name": "Catalog gh-hub-012: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-012"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-013",
+   "name": "Catalog gh-hub-013: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-013"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-014",
+   "name": "Catalog gh-hub-014: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-014"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-015",
+   "name": "Catalog gh-hub-015: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-015"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-016",
+   "name": "Catalog gh-hub-016: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-016"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-017",
+   "name": "Catalog gh-hub-017: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-017"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-018",
+   "name": "Catalog gh-hub-018: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-018"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-019",
+   "name": "Catalog gh-hub-019: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-019"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-020",
+   "name": "Catalog gh-hub-020: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-020"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-021",
+   "name": "Catalog gh-hub-021: 120 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-021"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-gh-hub-022",
+   "name": "Catalog gh-hub-022: 111 greenhouse company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "gh-hub-022"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-001",
+   "name": "Catalog ashby-001: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-002",
+   "name": "Catalog ashby-002: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-003",
+   "name": "Catalog ashby-003: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-004",
+   "name": "Catalog ashby-004: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-004"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-005",
+   "name": "Catalog ashby-005: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-005"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-006",
+   "name": "Catalog ashby-006: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-006"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-007",
+   "name": "Catalog ashby-007: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-007"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-008",
+   "name": "Catalog ashby-008: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-008"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-009",
+   "name": "Catalog ashby-009: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-009"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-010",
+   "name": "Catalog ashby-010: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-010"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-011",
+   "name": "Catalog ashby-011: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-011"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-012",
+   "name": "Catalog ashby-012: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-012"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-013",
+   "name": "Catalog ashby-013: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-013"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-014",
+   "name": "Catalog ashby-014: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-014"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-015",
+   "name": "Catalog ashby-015: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-015"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-016",
+   "name": "Catalog ashby-016: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-016"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-017",
+   "name": "Catalog ashby-017: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-017"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-018",
+   "name": "Catalog ashby-018: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-018"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-019",
+   "name": "Catalog ashby-019: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-019"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-020",
+   "name": "Catalog ashby-020: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-020"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-021",
+   "name": "Catalog ashby-021: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-021"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-022",
+   "name": "Catalog ashby-022: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-022"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-023",
+   "name": "Catalog ashby-023: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-023"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-024",
+   "name": "Catalog ashby-024: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-024"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-025",
+   "name": "Catalog ashby-025: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-025"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-026",
+   "name": "Catalog ashby-026: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-026"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-027",
+   "name": "Catalog ashby-027: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-027"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-028",
+   "name": "Catalog ashby-028: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-028"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-029",
+   "name": "Catalog ashby-029: 100 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-029"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-ashby-030",
+   "name": "Catalog ashby-030: 9 ashby company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "ashby-030"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-lever-001",
+   "name": "Catalog lever-001: 120 lever company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "lever-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-lever-002",
+   "name": "Catalog lever-002: 120 lever company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "lever-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-lever-003",
+   "name": "Catalog lever-003: 32 lever company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "lever-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-001",
+   "name": "Catalog sr-001: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-002",
+   "name": "Catalog sr-002: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-003",
+   "name": "Catalog sr-003: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-004",
+   "name": "Catalog sr-004: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-004"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-005",
+   "name": "Catalog sr-005: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-005"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-006",
+   "name": "Catalog sr-006: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-006"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-007",
+   "name": "Catalog sr-007: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-007"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-008",
+   "name": "Catalog sr-008: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-008"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-009",
+   "name": "Catalog sr-009: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-009"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-010",
+   "name": "Catalog sr-010: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-010"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-011",
+   "name": "Catalog sr-011: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-011"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-012",
+   "name": "Catalog sr-012: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-012"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-013",
+   "name": "Catalog sr-013: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-013"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-014",
+   "name": "Catalog sr-014: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-014"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-015",
+   "name": "Catalog sr-015: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-015"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-016",
+   "name": "Catalog sr-016: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-016"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-017",
+   "name": "Catalog sr-017: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-017"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-018",
+   "name": "Catalog sr-018: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-018"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-019",
+   "name": "Catalog sr-019: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-019"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-020",
+   "name": "Catalog sr-020: 60 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-020"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-sr-021",
+   "name": "Catalog sr-021: 47 smartrecruiters company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "sr-021"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-001",
+   "name": "Catalog workable-001: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-002",
+   "name": "Catalog workable-002: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-003",
+   "name": "Catalog workable-003: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-004",
+   "name": "Catalog workable-004: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-004"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-005",
+   "name": "Catalog workable-005: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-005"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-006",
+   "name": "Catalog workable-006: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-006"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-007",
+   "name": "Catalog workable-007: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-007"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-008",
+   "name": "Catalog workable-008: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-008"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-009",
+   "name": "Catalog workable-009: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-009"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-010",
+   "name": "Catalog workable-010: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-010"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-011",
+   "name": "Catalog workable-011: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-011"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-012",
+   "name": "Catalog workable-012: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-012"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-013",
+   "name": "Catalog workable-013: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-013"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-014",
+   "name": "Catalog workable-014: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-014"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-015",
+   "name": "Catalog workable-015: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-015"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-016",
+   "name": "Catalog workable-016: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-016"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-017",
+   "name": "Catalog workable-017: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-017"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-018",
+   "name": "Catalog workable-018: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-018"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-019",
+   "name": "Catalog workable-019: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-019"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-020",
+   "name": "Catalog workable-020: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-020"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-021",
+   "name": "Catalog workable-021: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-021"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-022",
+   "name": "Catalog workable-022: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-022"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-023",
+   "name": "Catalog workable-023: 120 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-023"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-workable-024",
+   "name": "Catalog workable-024: 25 workable company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "workable-024"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-001",
+   "name": "Catalog recruitee-001: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-002",
+   "name": "Catalog recruitee-002: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-003",
+   "name": "Catalog recruitee-003: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-004",
+   "name": "Catalog recruitee-004: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-004"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-005",
+   "name": "Catalog recruitee-005: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-005"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-006",
+   "name": "Catalog recruitee-006: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-006"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-007",
+   "name": "Catalog recruitee-007: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-007"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-008",
+   "name": "Catalog recruitee-008: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-008"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-009",
+   "name": "Catalog recruitee-009: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-009"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-010",
+   "name": "Catalog recruitee-010: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-010"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-011",
+   "name": "Catalog recruitee-011: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-011"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-012",
+   "name": "Catalog recruitee-012: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-012"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-013",
+   "name": "Catalog recruitee-013: 120 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-013"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-recruitee-014",
+   "name": "Catalog recruitee-014: 119 recruitee company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "recruitee-014"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-001",
+   "name": "Catalog teamtailor-001: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-002",
+   "name": "Catalog teamtailor-002: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-003",
+   "name": "Catalog teamtailor-003: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-004",
+   "name": "Catalog teamtailor-004: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-004"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-005",
+   "name": "Catalog teamtailor-005: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-005"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-006",
+   "name": "Catalog teamtailor-006: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-006"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-007",
+   "name": "Catalog teamtailor-007: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-007"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-008",
+   "name": "Catalog teamtailor-008: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-008"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-009",
+   "name": "Catalog teamtailor-009: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-009"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-010",
+   "name": "Catalog teamtailor-010: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-010"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-011",
+   "name": "Catalog teamtailor-011: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-011"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-012",
+   "name": "Catalog teamtailor-012: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-012"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-013",
+   "name": "Catalog teamtailor-013: 120 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-013"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-teamtailor-014",
+   "name": "Catalog teamtailor-014: 26 teamtailor company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "teamtailor-014"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-001",
+   "name": "Catalog personio-001: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-001"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-002",
+   "name": "Catalog personio-002: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-002"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-003",
+   "name": "Catalog personio-003: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-003"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-004",
+   "name": "Catalog personio-004: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-004"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-005",
+   "name": "Catalog personio-005: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-005"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-006",
+   "name": "Catalog personio-006: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-006"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-007",
+   "name": "Catalog personio-007: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-007"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-008",
+   "name": "Catalog personio-008: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-008"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-009",
+   "name": "Catalog personio-009: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-009"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-010",
+   "name": "Catalog personio-010: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-010"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-011",
+   "name": "Catalog personio-011: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-011"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-012",
+   "name": "Catalog personio-012: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-012"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-013",
+   "name": "Catalog personio-013: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-013"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-014",
+   "name": "Catalog personio-014: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-014"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-015",
+   "name": "Catalog personio-015: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-015"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-016",
+   "name": "Catalog personio-016: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-016"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-017",
+   "name": "Catalog personio-017: 120 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-017"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
+   "id": "cat-personio-018",
+   "name": "Catalog personio-018: 117 personio company boards (foreign hubs + remote)",
+   "notes": "Added 2026-12-27: catalog pack, one Ember call reads every board",
+   "claude_last_run": null,
+   "sources": [
+    {
+     "type": "catalog",
+     "board": "personio-018"
+    }
+   ],
+   "foreign": true,
+   "recentDays": 21
+  },
+  {
    "id": "24",
    "name": "New boards: Workable job search + Jobgether",
    "sources": [

@@ -6,6 +6,7 @@ import { searchWeb } from "./search";
 import { extractStructured } from "./extract";
 import { findJobs, type JobsRequest } from "./jobs";
 import { defaultContactsDeps, findContacts } from "./contacts";
+import { defaultEmailFinderDeps, findEmail, type ProviderId } from "./email-finder";
 import { storedCandidates } from "./llm";
 import { isProviderId } from "./providers";
 import type { EmberFormat, LlmProviderId } from "./types";
@@ -232,6 +233,29 @@ const TOOLS = [
     },
   },
   {
+    name: "find_email",
+    description:
+      "Email finder arm (on demand only; sweeps never call it). Give the person's LinkedIn link PLUS name and company (LinkedIn pages are walled, so pass what you know). Returns their work email ONLY with proof. " +
+      "Order: 1) free own routes: addresses published on the company site, in public GitHub commits or on web pages; then candidates built from the company's learned email format, confirmed only by proof (Gravatar account, GitHub commit author, exact address printed on a page). " +
+      "2) last: Apollo-like providers (Prospeo, Hunter, Tomba, Apollo) only if their keys are set on the server. " +
+      "`email` is null unless confirmed. Pattern-built / catch-all / unknown finds are in `unconfirmed` with the reason and must NOT be used for cold email. No phone numbers.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        linkedin: { type: "string", description: "LinkedIn profile URL (linkedin.com/in/...) or handle." },
+        name: { type: "string", description: "Full name (needed when there is no LinkedIn link)." },
+        company: { type: "string", description: "Current company name." },
+        domain: { type: "string", description: "Company website or domain, if known." },
+        providers: {
+          type: "array",
+          items: { type: "string", enum: ["prospeo", "hunter", "tomba", "apollo"] },
+          description: "Optional: only these providers.",
+        },
+      },
+    },
+  },
+  {
     name: "sweep_state",
     description:
       "Shared sweep memory for Claude's sweeps AND ChatGPT's one-link sweeps, so neither repeats the other. " +
@@ -426,6 +450,21 @@ async function callTool(
       return findContacts(
         { company, url: str(args.url) || undefined, domain: str(args.domain) || undefined, jd: str(args.jd) || undefined },
         defaultContactsDeps({ llm: storedCandidates(process.env) }),
+      );
+    }
+    case "find_email": {
+      const providers = Array.isArray(args.providers)
+        ? args.providers.filter((p): p is ProviderId => p === "prospeo" || p === "hunter" || p === "tomba" || p === "apollo")
+        : undefined;
+      return findEmail(
+        {
+          linkedin: str(args.linkedin) || undefined,
+          name: str(args.name) || undefined,
+          company: str(args.company) || undefined,
+          domain: str(args.domain) || undefined,
+          providers,
+        },
+        defaultEmailFinderDeps(process.env),
       );
     }
     case "sweep_state":

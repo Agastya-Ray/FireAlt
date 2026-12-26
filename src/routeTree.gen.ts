@@ -15,6 +15,7 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiV1BatchRouteImport } from './routes/api/v1/batch'
 import { Route as ApiV1CrawlRouteImport } from './routes/api/v1/crawl'
+import { Route as ApiV1EmailRouteImport } from './routes/api/v1/email'
 import { Route as ApiV1ExtractRouteImport } from './routes/api/v1/extract'
 import { Route as ApiV1JobsRouteImport } from './routes/api/v1/jobs'
 import { Route as ApiV1MapRouteImport } from './routes/api/v1/map'
@@ -61,6 +62,11 @@ const ApiV1BatchRoute = ApiV1BatchRouteImport.update({
 const ApiV1CrawlRoute = ApiV1CrawlRouteImport.update({
   id: '/api/v1/crawl',
   path: '/api/v1/crawl',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1EmailRoute = ApiV1EmailRouteImport.update({
+  id: '/api/v1/email',
+  path: '/api/v1/email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1ExtractRoute = ApiV1ExtractRouteImport.update({
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/api/mcp': typeof ApiMcpRoute
   '/api/v1/batch': typeof ApiV1BatchRoute
   '/api/v1/crawl': typeof ApiV1CrawlRoute
+  '/api/v1/email': typeof ApiV1EmailRoute
   '/api/v1/extract': typeof ApiV1ExtractRoute
   '/api/v1/jobs': typeof ApiV1JobsRoute
   '/api/v1/map': typeof ApiV1MapRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/api/mcp': typeof ApiMcpRoute
   '/api/v1/batch': typeof ApiV1BatchRoute
   '/api/v1/crawl': typeof ApiV1CrawlRoute
+  '/api/v1/email': typeof ApiV1EmailRoute
   '/api/v1/extract': typeof ApiV1ExtractRoute
   '/api/v1/jobs': typeof ApiV1JobsRoute
   '/api/v1/map': typeof ApiV1MapRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/api/mcp': typeof ApiMcpRoute
   '/api/v1/batch': typeof ApiV1BatchRoute
   '/api/v1/crawl': typeof ApiV1CrawlRoute
+  '/api/v1/email': typeof ApiV1EmailRoute
   '/api/v1/extract': typeof ApiV1ExtractRoute
   '/api/v1/jobs': typeof ApiV1JobsRoute
   '/api/v1/map': typeof ApiV1MapRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/v1/batch'
     | '/api/v1/crawl'
+    | '/api/v1/email'
     | '/api/v1/extract'
     | '/api/v1/jobs'
     | '/api/v1/map'
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/v1/batch'
     | '/api/v1/crawl'
+    | '/api/v1/email'
     | '/api/v1/extract'
     | '/api/v1/jobs'
     | '/api/v1/map'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/v1/batch'
     | '/api/v1/crawl'
+    | '/api/v1/email'
     | '/api/v1/extract'
     | '/api/v1/jobs'
     | '/api/v1/map'
@@ -310,6 +322,7 @@ export interface RootRouteChildren {
   ApiMcpRoute: typeof ApiMcpRoute
   ApiV1BatchRoute: typeof ApiV1BatchRoute
   ApiV1CrawlRoute: typeof ApiV1CrawlRoute
+  ApiV1EmailRoute: typeof ApiV1EmailRoute
   ApiV1ExtractRoute: typeof ApiV1ExtractRoute
   ApiV1JobsRoute: typeof ApiV1JobsRoute
   ApiV1MapRoute: typeof ApiV1MapRoute
@@ -371,6 +384,13 @@ declare module '@tanstack/react-router' {
       path: '/api/v1/crawl'
       fullPath: '/api/v1/crawl'
       preLoaderRoute: typeof ApiV1CrawlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/email': {
+      id: '/api/v1/email'
+      path: '/api/v1/email'
+      fullPath: '/api/v1/email'
+      preLoaderRoute: typeof ApiV1EmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/extract': {
@@ -502,6 +522,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMcpRoute: ApiMcpRoute,
   ApiV1BatchRoute: ApiV1BatchRoute,
   ApiV1CrawlRoute: ApiV1CrawlRoute,
+  ApiV1EmailRoute: ApiV1EmailRoute,
   ApiV1ExtractRoute: ApiV1ExtractRoute,
   ApiV1JobsRoute: ApiV1JobsRoute,
   ApiV1MapRoute: ApiV1MapRoute,

@@ -1,0 +1,883 @@
+{
+ "built": "2026-12-27",
+ "source": "https://github.com/storesignalhq/ats-job-boards (open list) + Greenhouse scan",
+ "use": "Ember jobs {sources:[{type:\"catalog\",board:\"<pack>\"}], include:[...], locations:[...]} - one pack per call",
+ "packs": [
+  {
+   "pack": "gh-hub-001",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-002",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-003",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-004",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-005",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-006",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-007",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-008",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-009",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-010",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-011",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-012",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-013",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-014",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-015",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-016",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-017",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-018",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-019",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-020",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-021",
+   "ats": "greenhouse",
+   "boards": 120,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "gh-hub-022",
+   "ats": "greenhouse",
+   "boards": 111,
+   "note": "Greenhouse boards with postings in Gulf/Asia/Europe hubs or open-remote (scanned 2026-12-27), most such postings first"
+  },
+  {
+   "pack": "ashby-001",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-002",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-003",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-004",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-005",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-006",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-007",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-008",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-009",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-010",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-011",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-012",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-013",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-014",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-015",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-016",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-017",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-018",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-019",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-020",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-021",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-022",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-023",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-024",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-025",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-026",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-027",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-028",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-029",
+   "ats": "ashby",
+   "boards": 100,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "ashby-030",
+   "ats": "ashby",
+   "boards": 9,
+   "note": "All ashby boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "lever-001",
+   "ats": "lever",
+   "boards": 120,
+   "note": "All lever boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "lever-002",
+   "ats": "lever",
+   "boards": 120,
+   "note": "All lever boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "lever-003",
+   "ats": "lever",
+   "boards": 32,
+   "note": "All lever boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-001",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-002",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-003",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-004",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-005",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-006",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-007",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-008",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-009",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-010",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-011",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-012",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-013",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-014",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-015",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-016",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-017",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-018",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-019",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-020",
+   "ats": "smartrecruiters",
+   "boards": 60,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "sr-021",
+   "ats": "smartrecruiters",
+   "boards": 47,
+   "note": "All smartrecruiters boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-001",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-002",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-003",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-004",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-005",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-006",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-007",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-008",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-009",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-010",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-011",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-012",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-013",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-014",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-015",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-016",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-017",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-018",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-019",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-020",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-021",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-022",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-023",
+   "ats": "workable",
+   "boards": 120,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "workable-024",
+   "ats": "workable",
+   "boards": 25,
+   "note": "All workable boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-001",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-002",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-003",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-004",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-005",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-006",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-007",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-008",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-009",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-010",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-011",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-012",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-013",
+   "ats": "recruitee",
+   "boards": 120,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "recruitee-014",
+   "ats": "recruitee",
+   "boards": 119,
+   "note": "All recruitee boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-001",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-002",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-003",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-004",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-005",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-006",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-007",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-008",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-009",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-010",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-011",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-012",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-013",
+   "ats": "teamtailor",
+   "boards": 120,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "teamtailor-014",
+   "ats": "teamtailor",
+   "boards": 26,
+   "note": "All teamtailor boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-001",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-002",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-003",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-004",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-005",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-006",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-007",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-008",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-009",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-010",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-011",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-012",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-013",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-014",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-015",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-016",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-017",
+   "ats": "personio",
+   "boards": 120,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  },
+  {
+   "pack": "personio-018",
+   "ats": "personio",
+   "boards": 117,
+   "note": "All personio boards with 3+ open jobs (storesignalhq/ats-job-boards, CC0), biggest first; regions unknown, filter with locations"
+  }
+ ]
+}

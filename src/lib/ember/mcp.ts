@@ -133,13 +133,14 @@ const TOOLS = [
       "html: url=a server-rendered listing page (may contain {offset} or {page} to follow pages, max 5) + pattern=regex that job link hrefs match (e.g. url \"https://recruitment.macquarie.com/en_US/careers/SearchJobs/?jobOffset={offset}\", pattern \"JobDetail\\\\?jobId=\\\\d+\"). Best-effort: title/location/date are read from the markup around each link, so use a native type when one exists. " +
       "auto: url=any company careers page; finds the job system it uses (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Workday, Jobvite, Teamtailor, Recruitee, BambooHR, Breezy, Personio), reads it, and returns it in `resolved` so you can save the native source. " +
       "recruitee / bamboohr / breezy / personio: board=subdomain slug (https://<board>.recruitee.com, .bamboohr.com, .breezy.hr, .jobs.personio.de). " +
-      "Remote boards (no board needed): himalayas (board=optional country, e.g. \"India\"; `include` words are searched), jobicy (board=optional geo slug, e.g. \"apac\", \"emea\", \"usa\"; a country without a slug, e.g. \"india\", filters the open feed by location; first `include` word is the tag), workingnomads, remoteok, remoterocketship (board=country slug, default \"india\"; each `include` word, max 3, is a role page such as \"business analyst\"; url is the employer's apply link), hn (latest Hacker News \"Who is hiring?\" thread, one job per company comment; mostly foreign companies). " +
+      "Remote boards (no board needed): himalayas (board=optional country, e.g. \"India\" (includes worldwide roles), or \"worldwide\"; `include` words are searched; details:true adds the level, e.g. Entry-level), jobicy (board=optional geo slug, e.g. \"apac\", \"emea\", \"usa\"; a country without a slug, e.g. \"india\", filters the open feed by location; first `include` word is the tag), workingnomads, remoteok, remoterocketship (board=country slug, default \"india\"; each `include` word, max 3, is a role page such as \"business analyst\"; url is the employer's apply link), hn (latest Hacker News \"Who is hiring?\" thread, one job per company comment; mostly foreign companies). " +
       "CTRM/ETRM boards: learnetrm (jobs.learnetrm.com, ~160 newest, location line like \"India · Remote · Permanent\"), etrmconnect (etrmconnect.com, links to LinkedIn). " +
       "Indian boards: cutshort (url=optional cutshort.io listing, default remote jobs; shows pay in ₹), instahyre (`include` words are searched as designations). " +
       "linkedin: public job search; board=location (default \"India\"); `include` words are the keywords (required); remoteOnly or locations [\"remote\"] adds LinkedIn's remote filter; postedWithinDays is passed to LinkedIn. " +
       "phenom: url=a Phenom careers site page (e.g. https://careers.cisco.com/global/en/search-results); `include` words are searched. " +
       "sitemap: url=a job board's XML sitemap or sitemap index (.xml or .xml.gz, from its robots.txt) for boards whose search is JS-only or bot-disallowed; optional pattern=regex for posting URLs (defaults for Welcome to the Jungle https://www.welcometothejungle.com/sitemaps/index.xml.gz and Hiredly https://my.hiredly.com/sitemap-index.xml). Title/company/city come from the URL, posted = sitemap lastmod; scrape the posting for the JD. " +
       "oracle: url=an Oracle Recruiting Cloud site (https://<x>.fa.<dc>.oraclecloud.com/hcmUI/CandidateExperience/en/sites/<SITE>); read through its REST API. " +
+      "catalog: board=a pack id such as \"gh-hub-001\" or \"ashby-001\" (list: https://raw.githubusercontent.com/Agastya-Ray/FireAlt/main/data/catalog/index.json). One pack = ~120 company boards (Greenhouse/Ashby/Lever/SmartRecruiters/Workable/Recruitee/Teamtailor/Personio) read in one call; use `include` + `locations` so only matching postings come back. Use ONE pack per call. " +
       "company: board=company name (e.g. \"Cisco\", \"NatWest\") when you don't know its job system: tries the company's slug on Greenhouse/Lever/Ashby/SmartRecruiters/Workable, then web search for its careers or job-system page, then LinkedIn (that company's postings only). " +
       "AUTOMATIC FALLBACKS: a board that 404s, 403s, is rate-limited or has no detectable job system is not just reported: Ember runs the company chain above (give `company` on the source when the slug is not the name). Workday 429 is read from the rendered page. Every fallback used is listed in `fallbacks`, and `resolved` gives the working source to save. Anything still in `failed` lists `tried`. " +
       "PAGING: counts.matched can exceed `limit` (max 100); call again with offset=counts.nextOffset until it is null, so no match goes unread. " +
@@ -161,13 +162,13 @@ const TOOLS = [
                 enum: [
                   "greenhouse", "lever", "ashby", "remotive", "wwr", "url", "workday", "talentbrew", "smartrecruiters", "workable", "teamtailor",
                   "successfactors", "jobvite", "html", "auto", "recruitee", "bamboohr", "breezy", "personio", "himalayas", "jobicy", "workingnomads",
-                  "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "phenom", "oracle", "company", "sitemap",
+                  "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "phenom", "oracle", "company", "sitemap", "catalog",
                 ],
               },
               board: {
                 type: "string",
                 description:
-                  "Company slug for greenhouse/lever/ashby/smartrecruiters/workable/jobvite/recruitee/bamboohr/breezy/personio; slug or host for teamtailor. For workday: \"<tenant>.<wdN>/<site>\". himalayas: country; jobicy: geo; linkedin: location.",
+                  "Company slug for greenhouse/lever/ashby/smartrecruiters/workable/jobvite/recruitee/bamboohr/breezy/personio; slug or host for teamtailor. For workday: \"<tenant>.<wdN>/<site>\". himalayas: country or \"worldwide\"; jobicy: geo; linkedin: location; catalog: pack id.",
               },
               url: {
                 type: "string",

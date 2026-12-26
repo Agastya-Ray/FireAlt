@@ -33,6 +33,7 @@ export type JobSourceType =
   | "oracle"
   | "company"
   | "sitemap"
+  | "catalog"
   | "auto";
 
 export type JobSource = {
@@ -107,7 +108,7 @@ export type ReaderOpts = { waitFor?: string; timeoutSec?: number };
 
 type Io = {
   fetchText: (url: string) => Promise<string>;
-  postJson: (url: string, body: unknown) => Promise<string>;
+  postJson: (url: string, body: unknown, headers?: Record<string, string>) => Promise<string>;
   fetchReader: (url: string, opts?: ReaderOpts) => Promise<string>;
   searchWeb: (query: string) => Promise<Array<{ title: string; url: string }>>;
   now: number;
@@ -155,14 +156,14 @@ async function defaultFetchReader(url: string, opts: ReaderOpts = {}): Promise<s
   return page.body;
 }
 
-async function defaultPostJson(url: string, body: unknown): Promise<string> {
+async function defaultPostJson(url: string, body: unknown, headers: Record<string, string> = {}): Promise<string> {
   const { fetchPage } = await import("./fetch-page");
   const page = await fetchPage(url, {
     timeoutMs: TIMEOUT_MS,
     maxBytes: MAX_BODY_BYTES,
     method: "POST",
     body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...headers },
   });
   return page.body;
 }
@@ -560,6 +561,17 @@ async function fetchWorkday(src: JobSource, req: JobsRequest, io: Io, label: str
   }
 }
 
+/** Workday's own page sends these; without them its edge rate-limits server IPs (429) much sooner. */
+export function workdayHeaders(b: { tenant: string; wd: string; site: string }): Record<string, string> {
+  const origin = `https://${b.tenant}.${b.wd}.myworkdayjobs.com`;
+  return {
+    Origin: origin,
+    Referer: `${origin}/en-US/${b.site}`,
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept-Language": "en-US",
+  };
+}
+
 async function fetchWorkdayApi(b: { tenant: string; wd: string; site: string }, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
   const endpoint = `https://${b.tenant}.${b.wd}.myworkdayjobs.com/wday/cxs/${b.tenant}/${b.site}/jobs`;
   const terms = clean(req.include).slice(0, WORKDAY_MAX_TERMS);
@@ -570,7 +582,7 @@ async function fetchWorkdayApi(b: { tenant: string; wd: string; site: string }, 
     let knownTotal = 0;
     for (let page = 0; page < WORKDAY_MAX_PAGES; page++) {
       const offset = page * WORKDAY_PAGE;
-      const body = await io.postJson(endpoint, { appliedFacets: {}, limit: WORKDAY_PAGE, offset, searchText });
+      const body = await io.postJson(endpoint, { appliedFacets: {}, limit: WORKDAY_PAGE, offset, searchText }, workdayHeaders(b));
       const { jobs, total } = normWorkday(body, b, label, io.now);
       if (total > 0 && knownTotal === 0) knownTotal = total;
       out.push(...jobs);
@@ -1020,7 +1032,7 @@ function slugOk(b: string): string {
 
 // Himalayas (remote-only board). board = optional country filter (e.g. "India"); `include` words become q (max 3).
 // Search API: https://himalayas.app/jobs/api/search?q=&country=&page=N (20 per page).
-const HIMALAYAS_PAGES = 2;
+const HIMALAYAS_PAGES = 4;
 
 function normHimalayas(body: string, label: string, details: boolean): Job[] {
   const data = rec(parseJson(body));
@@ -1037,9 +1049,17 @@ function normHimalayas(body: string, label: string, details: boolean): Job[] {
       posted: toIso(pub),
       pay: payRange(r.minSalary, r.maxSalary, r.currency, r.salaryPeriod),
       source: label,
-      ...(details && typeof r.description === "string" ? { summary: summarize(r.description) } : {}),
+      ...(details && typeof r.description === "string" ? { summary: himalayasSummary(r) } : {}),
     };
   });
+}
+
+function himalayasSummary(r: Rec): string | undefined {
+  const level = arr(r.seniority).map(s).filter(Boolean).join("/");
+  const type = s(r.employmentType);
+  const head = [level ? `Level: ${level}.` : "", type ? `${type}.` : ""].filter(Boolean).join(" ");
+  const body = summarize(s(r.description)) ?? "";
+  return [head, body].filter(Boolean).join(" ") || undefined;
 }
 
 async function fetchHimalayas(src: JobSource, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
@@ -1054,7 +1074,10 @@ async function fetchHimalayas(src: JobSource, req: JobsRequest, io: Io, label: s
     for (let page = 1; page <= HIMALAYAS_PAGES; page++) {
       const q = new URLSearchParams();
       if (term) q.set("q", term);
-      if (country) q.set("country", country);
+      // board "worldwide" = jobs open to every country; any other board is a country (it includes worldwide roles).
+      if (/^(worldwide|anywhere|global)$/i.test(country)) q.set("worldwide", "true");
+      else if (country) q.set("country", country);
+      if (!term) q.set("sort", "recent");
       q.set("page", String(page));
       const jobs = normHimalayas(await io.fetchText(`https://himalayas.app/jobs/api/search?${q}`), label, req.details === true).filter(
         (j) => j.url && !seen.has(j.url),
@@ -1446,8 +1469,33 @@ export function parseLinkedInMarkdown(md: string, now: number, remoteFlag: boole
   });
 }
 
+/** LinkedIn guesses bare city names (e.g. "Doha" lands in Kuwait): send the country with ambiguous ones. */
+const LINKEDIN_PLACES: Record<string, string> = {
+  doha: "Doha, Qatar",
+  manama: "Manama, Bahrain",
+  riyadh: "Riyadh, Saudi Arabia",
+  jeddah: "Jeddah, Saudi Arabia",
+  dubai: "Dubai, United Arab Emirates",
+  "abu dhabi": "Abu Dhabi, United Arab Emirates",
+  "kuala lumpur": "Kuala Lumpur, Malaysia",
+  kl: "Kuala Lumpur, Malaysia",
+  dublin: "Dublin, Ireland",
+  amsterdam: "Amsterdam, North Holland, Netherlands",
+  london: "London, England, United Kingdom",
+  paris: "Paris, Île-de-France, France",
+  remote: "Worldwide",
+  anywhere: "Worldwide",
+};
+
+export function linkedInPlace(raw: string | undefined): string {
+  const p = (raw ?? "").trim();
+  return LINKEDIN_PLACES[p.toLowerCase()] ?? (p || "India");
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function fetchLinkedIn(src: JobSource, req: JobsRequest, io: Io, label: string, companyId?: string): Promise<Job[]> {
-  const location = src.board?.trim() || "India";
+  const location = linkedInPlace(src.board);
   const remote = req.remoteOnly === true || clean(req.locations).some((l) => l.toLowerCase() === "remote");
   const terms = clean(req.include).slice(0, MAX_TERMS);
   if (!terms.length) throw new Error("linkedin source needs `include` keywords");
@@ -1469,7 +1517,16 @@ async function fetchLinkedIn(src: JobSource, req: JobsRequest, io: Io, label: st
           jobs = parseLinkedInHtml(await io.fetchText(url), io.now, remote, label);
         } catch (e) {
           lastErr = e;
-          directBlocked = true; // LinkedIn blocks per IP; don't spend the time budget retrying direct.
+          // A 429 under parallel sweeps is usually a short burst limit: wait once, then retry before giving up direct.
+          if (/\b429\b/.test(e instanceof Error ? e.message : String(e)) && io.deadline - Date.now() > 15_000) {
+            await sleep(io.fetchText === defaultFetchText ? 4_000 : 0);
+            try {
+              jobs = parseLinkedInHtml(await io.fetchText(url), io.now, remote, label);
+            } catch (e2) {
+              lastErr = e2;
+              directBlocked = true;
+            }
+          } else directBlocked = true; // LinkedIn blocks per IP; don't spend the time budget retrying direct.
         }
       }
       if (!jobs.length) {
@@ -2105,7 +2162,8 @@ async function findCompanyJobs(name: string, from: JobSource, req: JobsRequest, 
   // 3. LinkedIn public search, this company's postings only. Prefer LinkedIn's company filter (f_C, id read from
   // the company page); keyword "<company> <term>" is the fallback (it drowns in other firms for names like Salesforce).
   const terms = clean(req.include).slice(0, MAX_TERMS);
-  const location = clean(req.locations).find((l) => l.toLowerCase() !== "remote") || "India";
+  // No place given: search every country (a company's postings abroad are wanted, not only its India offices).
+  const location = clean(req.locations).find((l) => l.toLowerCase() !== "remote") || "Worldwide";
   // Don't force LinkedIn's remote filter here: company postings in India offices are wanted too; findJobs filters after.
   const liReq = { ...req, locations: clean(req.locations).filter((l) => l.toLowerCase() !== "remote") };
   const liLabel = `${label} via linkedin`;
@@ -2179,7 +2237,7 @@ function named(jobs: Job[], name: string): Job[] {
 
 /** Errors that mean "this board address is wrong or unreadable", not "the network blipped". */
 function fallbackWorthy(src: JobSource, msg: string): boolean {
-  if (["remotive", "wwr", "himalayas", "jobicy", "workingnomads", "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "url", "html", "sitemap"].includes(src.type)) return false;
+  if (["remotive", "wwr", "himalayas", "jobicy", "workingnomads", "remoteok", "learnetrm", "etrmconnect", "cutshort", "instahyre", "linkedin", "remoterocketship", "hn", "url", "html", "sitemap", "catalog"].includes(src.type)) return false;
   return /\b(404|403|410|429|5\d\d)\b|No supported job system|not finish loading|no embedded search|needs a board|must look like|Invalid JSON|Unexpected token|timed? ?out|aborted/i.test(msg);
 }
 
@@ -2287,6 +2345,8 @@ async function fetchNative(src: JobSource, req: JobsRequest, io: Io): Promise<Jo
     case "hn":
       return fetchHn(io, label, req.details === true);
     case "auto":
+      // No careers URL but a company name: same as type=company (sweeps send {type:"auto", company}).
+      if (!src.url?.trim() && (src.company?.trim() || src.board?.trim())) return fetchNative({ ...src, type: "company", board: src.company?.trim() || src.board!.trim() }, req, io);
       return fetchAuto(src, req, io);
     case "phenom":
       return fetchPhenom(src, req, io, label);
@@ -2305,6 +2365,8 @@ async function fetchNative(src: JobSource, req: JobsRequest, io: Io): Promise<Jo
     }
     case "sitemap":
       return fetchSitemapJobs(src, io, label);
+    case "catalog":
+      return fetchCatalog(src, req, io, label);
     case "url": {
       const u = src.url?.trim();
       if (!u) throw new Error("url source needs a url");
@@ -2313,6 +2375,69 @@ async function fetchNative(src: JobSource, req: JobsRequest, io: Io): Promise<Jo
     default:
       throw new Error(`Unknown source type: ${String((src as JobSource).type)}`);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Catalog: a pack of many company boards (data/catalog/<pack>.json in this repo, ~120 boards each), read
+// server-side in one call so sweeps cover thousands of employers without listing them. Filters (include,
+// locations, ...) apply as usual, so only matching postings come back. data/catalog/index.json lists the packs.
+// ---------------------------------------------------------------------------
+const CATALOG_BASE = "https://raw.githubusercontent.com/Agastya-Ray/FireAlt/main/data/catalog/";
+const CATALOG_CONCURRENCY = 16;
+const CATALOG_TYPES = new Set<JobSourceType>(["greenhouse", "lever", "ashby", "smartrecruiters", "workable", "recruitee", "teamtailor", "personio", "breezy", "bamboohr"]);
+const catalogCache = new Map<string, JobSource[]>();
+
+export function parseCatalog(body: string): JobSource[] {
+  return arr(rec(parseJson(body)).boards).flatMap((x) => {
+    const r = rec(x);
+    const type = s(r.type) as JobSourceType;
+    const board = s(r.board).trim();
+    if (!CATALOG_TYPES.has(type) || !board) return [];
+    const company = s(r.company).trim();
+    return [{ type, board, ...(company ? { company } : {}) }];
+  });
+}
+
+async function fetchCatalog(src: JobSource, req: JobsRequest, io: Io, label: string): Promise<Job[]> {
+  const id = needBoard(src).toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(id)) throw new Error(`Invalid catalog pack: ${id.slice(0, 40)}`);
+  let boards = catalogCache.get(id);
+  if (!boards) {
+    boards = parseCatalog(await io.fetchText(`${src.url?.trim() || CATALOG_BASE}${id}.json`));
+    if (!boards.length) throw new Error(`Catalog pack ${id} is empty or missing (see data/catalog/index.json)`);
+    catalogCache.set(id, boards);
+  }
+  const list = boards;
+  const out: Job[] = [];
+  const bad: string[] = [];
+  let skipped = 0;
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const b = list[next++]!;
+      if (io.deadline - Date.now() < 3_000) {
+        skipped++;
+        continue;
+      }
+      try {
+        const jobs = await fetchNative(b, req, io);
+        out.push(...(b.company ? jobs.map((j) => ({ ...j, company: b.company! })) : jobs));
+      } catch {
+        bad.push(`${b.type}:${b.board}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CATALOG_CONCURRENCY, list.length) }, worker));
+  const read = list.length - bad.length - skipped;
+  if (!read) throw new Error(`Catalog ${id}: no board could be read (${bad.length} failed, ${skipped} not reached in time)`);
+  if (bad.length || skipped) {
+    io.fallbacks.push({
+      source: label,
+      via: `catalog: ${read} of ${list.length} boards read`,
+      reason: `${bad.length} unreadable${skipped ? `; ${skipped} not reached in time, re-run this pack alone` : ""}`,
+    });
+  }
+  return out;
 }
 
 function esc(x: string): string {

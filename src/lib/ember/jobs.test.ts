@@ -1265,3 +1265,65 @@ test("sitemap source: Hiredly urlset", async () => {
   assert.equal(r.jobs.length, 1);
   assert.deepEqual([r.jobs[0]!.title, r.jobs[0]!.company, r.jobs[0]!.location], ["Data Analyst", "Prism Tech Sdn Bhd", "Malaysia"]);
 });
+
+test("catalog: loads the pack once, reads every board, names the company, reports unreadable boards", async () => {
+  const pack = {
+    pack: "gh-hub-001",
+    boards: [
+      { type: "greenhouse", board: "acme", company: "Acme Pte" },
+      { type: "lever", board: "globex", company: "Globex" },
+      { type: "greenhouse", board: "gone" },
+      { type: "evil", board: "x" },
+    ],
+  };
+  const log: string[] = [];
+  const r = await findJobs(
+    { sources: [{ type: "catalog", board: "gh-hub-001" }], include: ["analyst"], locations: ["singapore", "remote"] },
+    {
+      now: () => NOW,
+      fetchText: async (url) => {
+        log.push(url);
+        if (url.endsWith("/data/catalog/gh-hub-001.json")) return JSON.stringify(pack);
+        if (url.includes("/boards/acme/")) return JSON.stringify({ jobs: [{ title: "Data Analyst", location: { name: "Singapore" }, absolute_url: "https://gh.test/sg", updated_at: day(1) }, { title: "Data Analyst", location: { name: "Austin" }, absolute_url: "https://gh.test/us", updated_at: day(1) }] });
+        if (url.includes("/postings/globex")) return JSON.stringify([{ text: "Ops Analyst", categories: { location: "Anywhere" }, workplaceType: "remote", hostedUrl: "https://lv.test/r", createdAt: NOW }]);
+        throw new Error("Fetch failed (404)");
+      },
+    },
+  );
+  assert.deepEqual(r.jobs.map((j) => [j.title, j.company]).sort(), [["Data Analyst", "Acme Pte"], ["Ops Analyst", "Globex"]]);
+  assert.equal(log.filter((u) => u.includes("evil")).length, 0);
+  assert.match(r.fallbacks?.[0]?.via ?? "", /2 of 3 boards read/);
+  assert.equal(r.failed.length, 0);
+});
+
+test("catalog: bad pack id is refused", async () => {
+  const r = await findJobs({ sources: [{ type: "catalog", board: "../secrets" }] }, { now: () => NOW, fetchText: async () => "{}" });
+  assert.match(r.failed[0]!.error, /Invalid catalog pack/);
+});
+
+test("himalayas: board worldwide uses the worldwide filter; no term sorts by recent; details show level", async () => {
+  const log: string[] = [];
+  const body = JSON.stringify({ jobs: [{ title: "Onboarding Specialist", companyName: "Valsoft", seniority: ["Entry-level"], employmentType: "Contractor", applicationLink: "https://himalayas.app/x", pubDate: NOW / 1000, description: "<p>Fully remote.</p>" }] });
+  let n = 0;
+  const r = await findJobs({ sources: [{ type: "himalayas", board: "worldwide" }], details: true }, { now: () => NOW, fetchText: async (u) => (log.push(u), n++ === 0 ? body : JSON.stringify({ jobs: [] })) });
+  assert.ok(log[0]!.includes("worldwide=true") && log[0]!.includes("sort=recent") && !log[0]!.includes("country="));
+  assert.match(r.jobs[0]!.summary ?? "", /Level: Entry-level\. Contractor\./);
+});
+
+test("linkedin: ambiguous city names get their country (Doha is not Kuwait)", async () => {
+  const { linkedInPlace } = await import("./jobs.ts");
+  assert.equal(linkedInPlace("Doha"), "Doha, Qatar");
+  assert.equal(linkedInPlace("Doha, Qatar"), "Doha, Qatar");
+  assert.equal(linkedInPlace("Singapore"), "Singapore");
+  assert.equal(linkedInPlace(undefined), "India");
+});
+
+test("auto: company name without a url runs the company lookup instead of failing", async () => {
+  const log: string[] = [];
+  const r = await findJobs(
+    { sources: [{ type: "auto", company: "Acme" }], include: ["analyst"] },
+    { now: () => NOW, fetchText: async (u) => { log.push(u); if (u.includes("greenhouse.io/v1/boards/acme/")) return JSON.stringify({ jobs: [{ title: "Data Analyst", location: { name: "Singapore" }, absolute_url: "https://gh.test/a", updated_at: day(1) }] }); throw new Error("Fetch failed (404)"); } },
+  );
+  assert.equal(r.jobs[0]?.title, "Data Analyst");
+  assert.ok(!r.failed.some((f) => /needs a url/.test(f.error)));
+});

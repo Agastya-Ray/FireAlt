@@ -32,6 +32,8 @@ export type GptSlice = {
   pages?: number;
   /** Posted within this many days (default 14). */
   recentDays?: number;
+  /** Foreign roles wanted (Gulf/Asia/Europe hubs + remote open to India/APAC/EMEA/worldwide); only US/Canada/LATAM excluded. */
+  foreign?: boolean;
 };
 
 /** Fast-moving feeds (LinkedIn searches) may run again after this many hours; everything else after 20h. */
@@ -43,6 +45,14 @@ export function sliceWindowHours(s: { id: string; sources?: unknown[] }): number
 }
 const ONSITE_LOCATIONS = ["india", "bengaluru", "bangalore", "hyderabad", "pune", "gurugram", "gurgaon", "chennai", "delhi", "kolkata", "ahmedabad"];
 const ONSITE_EXCLUDE = ["mumbai", "noida", "nagpur"];
+export const FOREIGN_LOCATIONS = [
+  "remote", "anywhere", "worldwide", "india", "apac", "asia", "emea",
+  "singapore", "dubai", "abu dhabi", "united arab emirates", "uae", "riyadh", "saudi", "doha", "qatar", "bahrain",
+  "kuala lumpur", "malaysia", "hong kong", "bangkok", "thailand", "jakarta", "manila", "vietnam",
+  "london", "united kingdom", "dublin", "ireland", "amsterdam", "netherlands", "berlin", "germany", "paris", "france",
+  "stockholm", "sweden", "copenhagen", "lisbon", "barcelona", "madrid", "tallinn", "warsaw",
+];
+const FOREIGN_EXCLUDE = ["united states", "usa", "canada", "latam", "brazil", "mexico"];
 
 type SeenSnapshot = { built: string; ids: string[]; urls: string[]; keys: string[] };
 
@@ -537,8 +547,8 @@ async function fetchSlice(s: GptSlice): Promise<{ jobs: Job[]; failed: string[] 
   const loose = all.filter(isLooseSource).slice(0, 25);
   const include = s.include ?? SHARED_PARAMS.include;
   const base = { include, exclude: SHARED_PARAMS.exclude, details: true, limit: 100, ...(s.pages ? { pages: s.pages } : {}) };
-  const locations = s.onsite ? ONSITE_LOCATIONS : SHARED_PARAMS.locations;
-  const excludeLocations = s.onsite ? [...SHARED_PARAMS.excludeLocations, ...ONSITE_EXCLUDE] : SHARED_PARAMS.excludeLocations;
+  const locations = s.foreign ? FOREIGN_LOCATIONS : s.onsite ? ONSITE_LOCATIONS : SHARED_PARAMS.locations;
+  const excludeLocations = s.foreign ? FOREIGN_EXCLUDE : s.onsite ? [...SHARED_PARAMS.excludeLocations, ...ONSITE_EXCLUDE] : SHARED_PARAMS.excludeLocations;
   const calls: Promise<{ jobs: Job[]; failed: { source: string; error: string }[] }>[] = [];
   if (strict.length)
     calls.push(

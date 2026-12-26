@@ -4,6 +4,9 @@
  * Runs only when called (MCP tool `find_email`, POST /api/v1/email). Sweeps never call it, so the
  * small free monthly credits of each provider are spent only on people we actually want to email.
  *
+ * Order: a FREE public stage first (addresses the person/company published: company site, public
+ * GitHub commits, web pages), then API providers with free monthly credits.
+ *
  * No guessing. An address is returned in `email` only when a provider says the mailbox itself was
  * verified (Prospeo VERIFIED, Hunter/Tomba "valid", Apollo "verified"). Catch-all / unknown
  * addresses go to `unconfirmed` with the reason, and are never put in `email`.
@@ -18,9 +21,13 @@
  *   APOLLO_API_KEY           apollo.io    (free plan credits, LinkedIn URL or name + domain)
  */
 
-export type EmailStatus = "verified" | "catch_all" | "unknown" | "invalid";
+import type { PublicResult } from "./email-public";
+
+export type EmailStatus = "verified" | "published" | "catch_all" | "unknown" | "invalid";
 
 export type ProviderId = "prospeo" | "hunter" | "tomba" | "apollo";
+/** "public" = free stage: addresses published on the company site, GitHub commits or the web. */
+export type StageId = ProviderId | "public";
 
 export type FindEmailRequest = {
   /** LinkedIn profile URL or bare handle (e.g. "jane-doe-123"). */
@@ -32,10 +39,12 @@ export type FindEmailRequest = {
   domain?: string;
   /** Limit to these providers (default: all with keys). */
   providers?: ProviderId[];
+  /** Skip the free public stage (company site, GitHub commits, web search). Default false. */
+  skipPublic?: boolean;
 };
 
 export type Hit = {
-  provider: ProviderId;
+  provider: StageId;
   email: string;
   status: EmailStatus;
   /** Provider's own wording, kept for honesty. */
@@ -49,7 +58,7 @@ export type Hit = {
 };
 
 export type ProviderAttempt = {
-  provider: ProviderId;
+  provider: StageId;
   outcome: "found" | "no_match" | "no_key" | "out_of_credits" | "bad_key" | "error" | "skipped";
   detail?: string;
 };
@@ -75,6 +84,8 @@ export type Fetcher = (
 export type EmailFinderDeps = {
   fetchJson: Fetcher;
   keys: Partial<Record<ProviderId, string[]>>;
+  /** Free stage (no keys). Optional so the API waterfall can be tested alone. */
+  publicLookup?: (q: { handle: string | null; name?: string; company?: string; domain: string | null }) => Promise<PublicResult>;
 };
 
 // ---------- helpers ----------
@@ -362,10 +373,30 @@ export async function findEmail(req: FindEmailRequest, deps: EmailFinderDeps): P
 
   const attempts: ProviderAttempt[] = [];
   const hits: Hit[] = [];
+  let publicTitle: string | undefined;
+
+  if (deps.publicLookup && !req.skipPublic) {
+    try {
+      const pub = await deps.publicLookup({ handle, name: q.name, company: q.company, domain: q.domain });
+      q.name = q.name ?? pub.name;
+      q.company = q.company ?? pub.company;
+      q.domain = q.domain ?? pub.domain ?? null;
+      if (q.name && (!q.first || !q.last)) Object.assign(q, splitName(q.name));
+      publicTitle = pub.title;
+      notes.push(...pub.notes);
+      for (const h of pub.hits) hits.push({ provider: "public", email: h.email, status: "published", raw_status: h.how, sources: [h.source], name: q.name, company: q.company });
+      for (const h of pub.patternOnly) hits.push({ provider: "public", email: h.email, status: "unknown", raw_status: h.how, sources: [h.source], name: q.name, company: q.company });
+      attempts.push({ provider: "public", outcome: pub.hits.length ? "found" : "no_match", detail: pub.hits[0]?.how });
+    } catch (err) {
+      attempts.push({ provider: "public", outcome: "error", detail: err instanceof Error ? err.message : "failed" });
+    }
+  }
+  let confirmed: Hit | null = hits.find((h) => h.status === "published") ?? null;
+
   const order = (req.providers?.length ? PROVIDER_ORDER.filter((p) => req.providers!.includes(p)) : PROVIDER_ORDER);
-  let confirmed: Hit | null = null;
 
   for (const id of order) {
+    if (confirmed) break;
     const keys = deps.keys[id] ?? [];
     if (keys.length === 0) {
       attempts.push({ provider: id, outcome: "no_key" });
@@ -438,10 +469,12 @@ export async function findEmail(req: FindEmailRequest, deps: EmailFinderDeps): P
   return {
     email: confirmed?.email ?? null,
     confirmed: !!confirmed,
-    confirmed_by: confirmed ? `${confirmed.provider} (${confirmed.raw_status})` : null,
+    confirmed_by: confirmed
+      ? `${confirmed.provider} (${confirmed.raw_status}${confirmed.sources?.[0] && confirmed.provider === "public" ? `: ${confirmed.sources[0]}` : ""})`
+      : null,
     person: {
       name: best?.name ?? q.name,
-      title: best?.title,
+      title: best?.title ?? publicTitle,
       company: best?.company ?? q.company,
       linkedin: handle ? linkedinUrl(handle) : undefined,
     },
@@ -459,6 +492,44 @@ function dedupe(hits: Hit[]): Hit[] {
 export function defaultEmailFinderDeps(env: Record<string, string | undefined> = process.env): EmailFinderDeps {
   return {
     keys: parseKeys(env),
+    publicLookup: async (q) => {
+      // Lazy imports keep this file loadable by node's test runner.
+      const [{ publicLookup }, { searchWeb }, { findContacts, defaultContactsDeps, applyPattern, gravatarExists }] = await Promise.all([
+        import("./email-public"),
+        import("./search"),
+        import("./contacts"),
+      ]);
+      const cdeps = defaultContactsDeps();
+      const search = async (query: string, limit: number) => (await searchWeb({ query, limit })).results;
+      return publicLookup(q, {
+        search,
+        applyPattern,
+        contacts: async (company, domain) => {
+          const r = await findContacts({ company, domain }, { ...cdeps, budgetMs: 25_000 });
+          return { domain: r.domain, contacts: r.contacts, pattern: r.pattern, mx: r.mx };
+        },
+        evidence: async (email) => {
+          if (await gravatarExists(email, cdeps)) return { source: "gravatar.com", how: "verified: a Gravatar account exists for this exact address" };
+          const gh: Record<string, string> = { accept: "application/vnd.github+json" };
+          if (cdeps.githubToken) gh.authorization = `Bearer ${cdeps.githubToken}`;
+          try {
+            const r = await cdeps.getJson(`https://api.github.com/search/commits?q=${encodeURIComponent(`author-email:${email}`)}&per_page=1`, gh);
+            const item = (r.data as { items?: Array<{ html_url?: string }> } | null)?.items?.[0];
+            if (r.status === 200 && item?.html_url) return { source: item.html_url, how: "verified: used as a commit author address on GitHub" };
+          } catch {
+            /* next proof */
+          }
+          try {
+            for (const h of await search(`"${email}"`, 5)) {
+              if (`${h.title} ${h.snippet} ${h.markdown ?? ""}`.toLowerCase().includes(email)) return { source: h.url, how: "published: exact address printed on a public page" };
+            }
+          } catch {
+            /* no proof */
+          }
+          return null;
+        },
+      });
+    },
     fetchJson: async (url, init) => {
       const res = await fetch(url, {
         method: init?.method ?? "GET",

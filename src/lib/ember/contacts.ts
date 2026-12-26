@@ -297,7 +297,7 @@ async function hasMx(domain: string, deps: ContactsDeps): Promise<boolean> {
 }
 
 /** A Gravatar account exists for this exact address (proves the mailbox was real at signup). */
-async function gravatarExists(email: string, deps: ContactsDeps): Promise<boolean> {
+export async function gravatarExists(email: string, deps: ContactsDeps): Promise<boolean> {
   try {
     const hash = createHash("md5").update(email.trim().toLowerCase()).digest("hex");
     const r = await deps.getJson(`https://gravatar.com/avatar/${hash}?d=404&s=1`);

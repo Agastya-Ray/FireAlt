@@ -129,3 +129,44 @@ test("tomba needs a LinkedIn link and is skipped without one", async () => {
   assert.equal(m.calls.length, 0);
   assert.equal(r.email, null);
 });
+
+test("free public stage: published address confirms and no API credit is spent", async () => {
+  const m = mock([]);
+  const r = await findEmail(
+    { linkedin: "jane-doe" },
+    {
+      fetchJson: m.fetchJson,
+      keys: { prospeo: ["p"] },
+      publicLookup: async () => ({
+        name: "Jane Doe",
+        company: "Acme",
+        domain: "acme.io",
+        hits: [{ email: "jane.doe@acme.io", source: "https://github.com/acme/x (commits)", how: "published" }],
+        patternOnly: [],
+        notes: [],
+      }),
+    },
+  );
+  assert.equal(r.email, "jane.doe@acme.io");
+  assert.match(r.confirmed_by!, /public \(published: https:\/\/github.com/);
+  assert.equal(m.calls.length, 0);
+});
+
+test("pattern-only public address stays unconfirmed; API providers get the found name + domain", async () => {
+  const m = mock([
+    (c) => (c.url.includes("email-finder") ? { status: 404, data: {} } : undefined),
+    (c) => (c.url.includes("email-verifier") ? { status: 200, data: { data: { status: "accept_all", accept_all: true } } } : undefined),
+  ]);
+  const r = await findEmail(
+    { name: "Jane Doe", company: "Acme" },
+    {
+      fetchJson: m.fetchJson,
+      keys: { hunter: ["h"] },
+      publicLookup: async () => ({ domain: "acme.io", hits: [], patternOnly: [{ email: "jdoe@acme.io", source: "pattern", how: "built from company email pattern (not proof)" }], notes: [] }),
+    },
+  );
+  assert.equal(r.email, null);
+  assert.ok(m.calls[0]!.url.includes("domain=acme.io"));
+  assert.equal(r.unconfirmed[0]!.email, "jdoe@acme.io");
+  assert.equal(r.unconfirmed[0]!.status, "catch_all");
+});

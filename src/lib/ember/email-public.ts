@@ -66,6 +66,15 @@ export function localMatchesName(local: string, fullName: string): boolean {
   return forms.has(l);
 }
 
+/** "santhana-amuthan-84ab2323" -> "Santhana Amuthan"; null when the slug is not clearly two+ name words. */
+export function nameFromSlug(slug: string): string | null {
+  const words = slug
+    .split(/[-_]/)
+    .filter((w) => /^[\p{L}]{2,}$/u.test(w) && !/\d/.test(w));
+  if (words.length < 2 || words.length > 4) return null;
+  return words.map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+}
+
 const EMAIL_IN_TEXT_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 
 export async function publicLookup(
@@ -96,7 +105,16 @@ export async function publicLookup(
       notes.push("search for the LinkedIn profile failed");
     }
   }
-  if (!name) return { name, title, company, domain, hits: [], patternOnly: [], notes };
+  // Fallback: a hyphenated profile slug usually is the name ("jane-doe-1a2b3c" -> "Jane Doe").
+  if (!name && q.handle) {
+    const n = nameFromSlug(q.handle);
+    if (n) {
+      name = n;
+      notes.push(`Name taken from the LinkedIn link: ${n} (pass name for accuracy).`);
+    }
+  }
+  if (!name) return { name, title, company, domain, hits: [], patternOnly: [], notes: [...notes, "Name unknown: pass name + company."] };
+  if (!company && !domain) notes.push("Company unknown: pass company (or domain) so the company's email format can be used.");
 
   let learned: string | null = null;
   let mx: boolean | undefined;

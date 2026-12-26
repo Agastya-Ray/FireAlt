@@ -14,7 +14,12 @@ async function main() {
     return i >= 0 ? args[i + 1] : undefined;
   };
   if (flag("name")) reqs.push({ name: flag("name"), company: flag("company"), domain: flag("domain") });
-  else for (const a of args) reqs.push({ linkedin: a });
+  // Each arg: "<linkedin>" or "<linkedin>|<name>|<company>[|<domain>]"
+  else
+    for (const a of args) {
+      const [linkedin, name, company, domain] = a.split("|").map((x) => x.trim() || undefined);
+      reqs.push({ linkedin, name, company, domain });
+    }
   if (!reqs.length) {
     console.error("usage: find-email <linkedin-url>... | --name N --company C [--domain D]");
     process.exit(2);

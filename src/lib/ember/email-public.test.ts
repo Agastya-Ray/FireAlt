@@ -73,3 +73,10 @@ test("own finder: builds from learned format, confirms only with proof", async (
   assert.equal(none.hits.length, 0);
   assert.deepEqual(none.patternOnly.map((h) => h.email), ["jdoe@acme.io"]);
 });
+
+test("nameFromSlug", async () => {
+  const { nameFromSlug } = await import("./email-public.ts");
+  assert.equal(nameFromSlug("santhana-amuthan-84ab2323"), "Santhana Amuthan");
+  assert.equal(nameFromSlug("jacobfoster1"), null);
+  assert.equal(nameFromSlug("shiv-singh0607"), null);
+});

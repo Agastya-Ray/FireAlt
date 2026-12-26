@@ -234,9 +234,10 @@ const TOOLS = [
   {
     name: "find_email",
     description:
-      "Email finder arm (on demand only; sweeps never call it). Give a LinkedIn profile link (or full name + company/domain) and it returns that person's work email ONLY when a provider has verified the mailbox " +
-      "(Prospeo, Hunter, Tomba, Apollo free plans, tried in that order, stopping at the first verified hit; Hunter's verifier gives a second opinion on unverified finds). " +
-      "`email` is null unless confirmed. Catch-all/unknown finds are listed in `unconfirmed` with the reason and must NOT be used for cold email. No phone numbers. Each call spends free monthly credits, so call it only for people you will actually email.",
+      "Email finder arm (on demand only; sweeps never call it). Give the person's LinkedIn link PLUS name and company (LinkedIn pages are walled, so pass what you know). Returns their work email ONLY with proof. " +
+      "Order: 1) free own routes: addresses published on the company site, in public GitHub commits or on web pages; then candidates built from the company's learned email format, confirmed only by proof (Gravatar account, GitHub commit author, exact address printed on a page). " +
+      "2) last: Apollo-like providers (Prospeo, Hunter, Tomba, Apollo) only if their keys are set on the server. " +
+      "`email` is null unless confirmed. Pattern-built / catch-all / unknown finds are in `unconfirmed` with the reason and must NOT be used for cold email. No phone numbers.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
